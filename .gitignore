@@ -2,6 +2,7 @@ node_modules
 .next
 out
 *.log
+.preview
 .env
 .env.local
 prisma/*.db

@@ -1,9 +1,10 @@
 /**
  * 视频 URL 转存（防方舟 URL 24h 过期）。
  *
- * 支持两种存储模式（均通过 env 配置，不配则不转存）：
- *   1. S3 兼容（AWS S3 / 阿里云 OSS / 腾讯云 COS / MinIO）：下载视频→SigV4 签名 PUT 上传
- *   2. 简单 CDN 拼接（VIDEO_STORAGE_BASE_URL）：仅拼接 URL，适用 CDN 回源
+ * 支持三种存储模式（按优先级）：
+ *   1. Coze 对象存储组件（COZE_BUCKET_*，部署环境自动注入，优先使用）
+ *   2. S3 兼容（AWS S3 / 阿里云 OSS / 腾讯云 COS / MinIO）：下载视频→SigV4 签名 PUT 上传
+ *   3. 简单 CDN 拼接（VIDEO_STORAGE_BASE_URL）：仅拼接 URL，适用 CDN 回源
  *
  * 安全性：
  *   - 使用流式管道（Readable → Writable）而非 arrayBuffer，防大视频 OOM
@@ -12,20 +13,36 @@
  */
 
 import crypto from "node:crypto";
+import { S3Storage } from "coze-coding-dev-sdk";
 
 export function isVideoStorageEnabled(): boolean {
   return !!(process.env.VIDEO_S3_BUCKET && process.env.VIDEO_S3_KEY);
 }
 
+/** Coze 对象存储组件是否可用（平台注入变量）。 */
+function isCozeBucketEnabled(): boolean {
+  return !!(process.env.COZE_BUCKET_NAME && process.env.COZE_BUCKET_ENDPOINT_URL);
+}
+
 /** 尝试转存视频。返回永久 URL 或原始 URL + persisted 标记。 */
 export async function persistVideoUrl(originalUrl: string, taskId: string): Promise<{ url: string; persisted: boolean }> {
-  // 模式 2：简单 CDN 拼接
+  // 优先：Coze 对象存储组件（部署环境无需外部凭证）
+  if (isCozeBucketEnabled()) {
+    try {
+      const url = await persistToCozeBucket(originalUrl);
+      if (url) return { url, persisted: true };
+    } catch (e) {
+      console.error("[video-storage] Coze 组件转存失败，尝试旧配置", e instanceof Error ? e.message : e);
+    }
+  }
+
+  // 模式 3：简单 CDN 拼接
   const cdnBase = process.env.VIDEO_STORAGE_BASE_URL?.trim();
   if (cdnBase && !isVideoStorageEnabled()) {
     return { url: `${cdnBase.replace(/\/+$/, "")}/${taskId}.mp4`, persisted: true };
   }
 
-  // 模式 1：S3 兼容存储
+  // 模式 2：S3 兼容存储
   if (isVideoStorageEnabled()) {
     try {
       const storedUrl = await uploadToS3(originalUrl, taskId);
@@ -37,6 +54,20 @@ export async function persistVideoUrl(originalUrl: string, taskId: string): Prom
 
   // 未配置或失败：返回原始 URL（24h 后过期，调用方应标记）
   return { url: originalUrl, persisted: false };
+}
+
+/** Coze 对象存储组件转存：uploadFromUrl → key → 签名 URL（30 天有效，执行方需重新生成）。 */
+async function persistToCozeBucket(videoUrl: string): Promise<string | null> {
+  const storage = new S3Storage({
+    endpointUrl: process.env.COZE_BUCKET_ENDPOINT_URL,
+    accessKey: "",
+    secretKey: "",
+    bucketName: process.env.COZE_BUCKET_NAME,
+    region: "cn-beijing",
+  });
+  const key = await storage.uploadFromUrl({ url: videoUrl, timeout: 120000 });
+  if (!key) return null;
+  return storage.generatePresignedUrl({ key, expireTime: 2592000 }); // 30 天
 }
 
 /** S3 兼容存储上传：流式下载方舟视频 → 流式 PUT 到 S3。

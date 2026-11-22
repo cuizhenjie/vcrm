@@ -34,8 +34,9 @@ prisma/schema.prisma        数据模型；migrations/0_init（SQLite 方言）
 ## 运行与预览
 
 - 本地：`cp .env.example .env` → `npm run setup`（prisma db push + seed）→ `npm run dev`
-- `.coze` 位于工作区根：`project_type = "web"`，preview_enable = "enabled"（类型可预览，本次未进入预览链路，尚未生成 `.preview` 与 `[dev]`）
+- `.coze` 位于工作区根：`project_type = "web"`，preview_enable = "enabled"，已生成 `.preview`（expose_port=5000）与 `[dev]`（`scripts/build.sh` / `scripts/run.sh`，`next dev --hostname 0.0.0.0 --port 5000`，已拉起验证存活）
 - 部署：`.coze [deploy]` → `.cozeproj/scripts/deploy_build.sh`（npm ci + build）、`deploy_run.sh`（`next start --port ${DEPLOY_RUN_PORT:-5000}`），端口固定 5000
+- Coze 资源组件：对象存储组件已接入视频转存（`src/lib/video-storage.ts` 优先使用平台注入的 `COZE_BUCKET_*`，无需外部 S3 凭证；SDK 依赖 `coze-coding-dev-sdk`）。Supabase 数据库组件尚未开通（无 `COZE_SUPABASE_URL` 注入），接入 PostgreSQL 需先平台开通再改 `prisma/schema.prisma` provider
 
 ## 用户偏好与长期约束
 
