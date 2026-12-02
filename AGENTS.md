@@ -47,4 +47,6 @@ prisma/schema.prisma        数据模型；migrations/0_init（SQLite 方言）
 ## 常见问题和预防
 
 - 生产启动失败：多为 instrumentation 强校验——AUTH_SECRET 不足 32 字符、CRON_SECRET 未配、APP_PASSWORD 仍为 admin、lianlu/volcengine 未配 webhook secret
+- 生产构建崩溃 `ev.v.add is not a function`（/api/video/[id] page data 收集失败）：coze-coding-dev-sdk 必须保持 `next.config.mjs` 中 `experimental.serverComponentsExternalPackages` 外部化，否则被 webpack 内联打包即崩；改 SDK 依赖后必须跑 `next build` 验证（dev server 通过不代表生产构建通过）
+- 部署 404 排查链：先本地 `rm -rf .next && NODE_ENV=production npx next build` 复现构建 → 再 `next start` 验证根路由；构建产物须含 `.next/BUILD_ID`
 - SQLite 在无持久化存储的部署环境会丢数据，生产建议 PostgreSQL
