@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM Particle Pulse</title>
+  <desc>Five dots on a 45 degree axis with radii in geometric progression, reading as dispersed signals converging into one decisive reach.</desc>
+  <circle cx="37" cy="219" r="7"/>
+  <circle cx="79" cy="177" r="9"/>
+  <circle cx="121" cy="135" r="12"/>
+  <circle cx="163" cy="93" r="16"/>
+  <circle cx="205" cy="51" r="21"/>
+</svg>

@@ -20,8 +20,8 @@ export default function ShaderBackground() {
         key={variant}
         className={
           variant === "nebula"
-            ? "absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#232a55_0%,#181d34_45%,#12162a_100%)]"
-            : "absolute inset-0 bg-[linear-gradient(160deg,#f6f7fc_0%,#eef1fa_50%,#f4f2fa_100%)]"
+            ? "absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#0f1626_0%,#0b0e16_45%,#07090f_100%)]"
+            : "absolute inset-0 bg-[linear-gradient(160deg,#f6f8fa_0%,#eef1f4_50%,#f5f7f9_100%)]"
         }
       />
       <ShaderCanvas key={variant} variant={variant} className="absolute inset-0 h-full w-full" />

@@ -18,3 +18,13 @@ tsconfig.tsbuildinfo
 # 工具缓存/扫描历史（不入库）
 .mimosa/
 .video_agent/
+
+# 高分辨率验收截图（历史 jpg 保持跟踪；Chrome 2x PNG 体积大，不入库）
+gui-test-screenshots/*.png
+
+# logo 设计派生预览（SVG 源与概念表入库）
+brand/renders/
+brand/preview.html
+
+# 工具编排状态
+.v2c/

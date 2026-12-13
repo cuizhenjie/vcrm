@@ -48,18 +48,18 @@ void main() {
   float f3 = fbm(p * 3.1 + vec2(-t * 0.3, t * 0.6) + f2 * 0.5);
   float flow = f1 * 0.55 + f2 * 0.3 + f3 * 0.15;
 
-  vec3 base = vec3(0.953, 0.960, 0.976);            // #f3f5f9
-  vec3 indigo = vec3(0.720, 0.720, 0.930);           // 靛紫
-  vec3 azure = vec3(0.740, 0.850, 0.985);            // 天蓝
-  vec3 rose  = vec3(0.920, 0.840, 0.940);            // 淡紫红
+  vec3 base = vec3(0.965, 0.973, 0.980);            // #f6f8fa Primer canvas
+  vec3 slate = vec3(0.827, 0.851, 0.878);            // #d3d9e0 冷灰
+  vec3 azure = vec3(0.804, 0.882, 0.973);            // #cde1f9 天蓝
+  vec3 teal  = vec3(0.851, 0.922, 0.941);            // #d9ebf0 青灰
 
   vec3 col = base;
-  col = mix(col, indigo, smoothstep(0.30, 0.80, flow) * 0.46);
+  col = mix(col, slate, smoothstep(0.30, 0.80, flow) * 0.46);
   col = mix(col, azure,  smoothstep(0.26, 0.86, f2) * 0.32);
-  col = mix(col, rose,   smoothstep(0.42, 0.92, f3) * 0.24);
+  col = mix(col, teal,   smoothstep(0.42, 0.92, f3) * 0.24);
 
   // 顶部光晕聚焦（页面视觉重心在上半区）
-  col += vec3(0.040, 0.032, 0.070) * (1.0 - uv.y) * (0.6 + flow * 0.4);
+  col += vec3(0.022, 0.030, 0.042) * (1.0 - uv.y) * (0.6 + flow * 0.4);
 
   // 轻噪点抑制色带
   col += (hash(gl_FragCoord.xy) - 0.5) * 0.006;
@@ -98,19 +98,19 @@ void main() {
   float f2 = fbm(p * 2.0 - vec2(t * 0.4, t * 0.5) + f1 * 0.7);
   float f3 = fbm(p * 3.4 + vec2(-t * 0.6, t * 0.8) + f2 * 0.4);
 
-  vec3 base = mix(vec3(0.071, 0.086, 0.161), vec3(0.098, 0.114, 0.204), uv.y); // #121b29→#191d34
-  vec3 indigo = vec3(0.357, 0.357, 0.839);   // #5b5bd6 primary
+  vec3 base = mix(vec3(0.043, 0.055, 0.086), vec3(0.063, 0.078, 0.118), uv.y); // #0b0e16→#10141e 深墨
+  vec3 primary = vec3(0.180, 0.420, 0.855);   // #0969da Primer 蓝
   vec3 azure  = vec3(0.176, 0.498, 0.976);   // #2d7ff9 accent
   vec3 cyan   = vec3(0.220, 0.740, 0.970);
 
   vec3 col = base;
-  col = mix(col, indigo, smoothstep(0.38, 0.92, f1 * 0.7 + f2 * 0.3) * 0.52);
+  col = mix(col, primary, smoothstep(0.38, 0.92, f1 * 0.7 + f2 * 0.3) * 0.52);
   col = mix(col, azure,  smoothstep(0.42, 0.95, f2) * 0.34);
   col = mix(col, cyan,   smoothstep(0.55, 1.00, f3) * 0.20);
 
   // 极光帷幕：竖向波纹沿时间扫过
   float curtain = sin((uv.x + f1 * 0.8) * 6.2831 + t * 2.2) * 0.5 + 0.5;
-  col += indigo * curtain * smoothstep(0.9, 0.2, uv.y) * 0.14;
+  col += primary * curtain * smoothstep(0.9, 0.2, uv.y) * 0.14;
 
   // 星点（两层视差）
   vec2 sp = uv * u_res / 3.0;
@@ -159,23 +159,23 @@ void main() {
   vec2 p = uv * vec2(u_res.x / u_res.y, 1.0) + par;
   float t = u_time * 0.09;
 
-  vec3 base = mix(vec3(0.027, 0.035, 0.090), vec3(0.055, 0.075, 0.170), uv.y); // 深空底
+  vec3 base = mix(vec3(0.020, 0.028, 0.047), vec3(0.043, 0.055, 0.078), uv.y); // #05070f→#0b0e14 深墨底
 
   float c1 = curtain(p, t * 1.4, 5.2, t);
   float c2 = curtain(p + vec2(0.33, 0.06), t * -1.1 + 2.1, 4.1, t);
   float c3 = curtain(p + vec2(-0.28, 0.12), t * 0.8 + 4.2, 6.3, t);
 
   vec3 teal    = vec3(0.100, 0.850, 0.780);
-  vec3 violet  = vec3(0.520, 0.320, 1.000);
-  vec3 magenta = vec3(1.000, 0.340, 0.720);
+  vec3 azure   = vec3(0.180, 0.420, 0.855);   // Primer 蓝
+  vec3 jade    = vec3(0.250, 0.720, 0.600);   // 青绿
 
   vec3 col = base;
   col += teal    * c1 * 0.42 * smoothstep(0.05, 0.75, uv.y);
-  col += violet  * c2 * 0.38 * smoothstep(0.02, 0.70, uv.y);
-  col += magenta * c3 * 0.26 * smoothstep(0.00, 0.60, uv.y);
+  col += azure   * c2 * 0.38 * smoothstep(0.02, 0.70, uv.y);
+  col += jade    * c3 * 0.26 * smoothstep(0.00, 0.60, uv.y);
 
   // 顶部辉光汇聚（标题区）
-  col += vec3(0.10, 0.16, 0.38) * pow(1.0 - uv.y, 2.2) * (0.5 + c1 * 0.5);
+  col += vec3(0.05, 0.11, 0.22) * pow(1.0 - uv.y, 2.2) * (0.5 + c1 * 0.5);
 
   // 星点两层视差
   vec2 sp = uv * u_res / 3.0;

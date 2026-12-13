@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Semi Design 主题桥接层
+   ---------------------------------------------------------------------------
+   项目原本使用 Tailwind + shadcn/ui（GitHub Primer 色板）。
+   后台数据页改用 Semi Design 后，需要让 Semi 的设计变量与本项目 token 同源，
+   否则会出现「半蓝半紫 / 圆角不一致 / 字体割裂」的拼接感。
+
+   关键约束（实测 semi.min.css @ 2.105.2）：
+   1. Semi 把调色板变量定义在 **body** 上，不是 :root。
+      由于 body 是 :root(html) 的后代，:root 上的同名变量会被 body 覆盖，
+      所以本文件的调色板覆盖必须同样写在 body 上，且靠后加载取胜。
+   2. semi.min.css 是**非层叠**样式，优先级高于 Tailwind 的 @layer base，
+      因此 body 的 font-family 会被 Semi 设为 Inter；本文件必须显式接管，
+      否则全站（含落地页/定价页）字体会被改写。
+   3. Semi 的 2754 个类全部带 .semi- 前缀，无裸元素选择器，
+      与 Tailwind 工具类可安全共存，无需隔离命名空间。
+
+   唯一真源仍是 src/app/globals.css 的 --od-* 契约层，此处只做单向映射。
+   ========================================================================== */
+
+body {
+  /* ---------- 主色：Primer 蓝 → Semi 蓝色阶 ---------- */
+  /* Semi 默认 --semi-color-primary = rgba(var(--semi-blue-5), 1) */
+  --semi-blue-0: 219, 234, 254;   /* #dbeafe 极浅底 */
+  --semi-blue-1: 191, 219, 254;   /* #bfdbfe */
+  --semi-blue-2: 147, 197, 253;   /* #93c5fd */
+  --semi-blue-3: 96, 165, 250;    /* #60a5fa */
+  --semi-blue-4: 37, 130, 246;    /* #2582f6 */
+  --semi-blue-5: 9, 105, 218;     /* #0969da ← --od-accent 主色 */
+  --semi-blue-6: 5, 80, 174;      /* #0550ae ← --od-accent-hover */
+  --semi-blue-7: 4, 64, 125;      /* #04407d ← --od-accent-active */
+  --semi-blue-8: 3, 47, 92;
+  --semi-blue-9: 2, 34, 68;
+
+  /* ---------- 中性色：Primer 灰阶 → Semi 灰阶 ---------- */
+  /* --semi-color-text-0 = rgba(var(--semi-grey-9), 1) */
+  --semi-grey-0: 246, 248, 250;   /* #f6f8fa ← --od-surface-warm */
+  --semi-grey-1: 234, 238, 242;
+  --semi-grey-2: 228, 232, 237;   /* #e4e8ed ← --od-border-soft */
+  --semi-grey-3: 209, 217, 224;   /* #d1d9e0 ← --od-border */
+  --semi-grey-4: 175, 184, 193;
+  --semi-grey-5: 139, 148, 158;   /* #8b949e ← --od-meta */
+  --semi-grey-6: 110, 119, 129;
+  --semi-grey-7: 89, 99, 110;     /* #59636e ← --od-fg-2 */
+  --semi-grey-8: 56, 62, 70;
+  --semi-grey-9: 31, 35, 40;      /* #1f2328 ← --od-fg */
+
+  /* ---------- 语义色：与 globals.css 的 --od-* 一一对应 ---------- */
+  --semi-green-0: 218, 251, 225;  /* ← --od-success-soft */
+  --semi-green-1: 190, 242, 202;
+  --semi-green-5: 26, 127, 55;    /* #1a7f37 ← --od-success */
+  --semi-green-6: 22, 109, 45;
+  --semi-green-7: 18, 88, 36;
+
+  --semi-orange-0: 255, 248, 197; /* ← --od-warn-soft */
+  --semi-orange-1: 255, 240, 168;
+  --semi-orange-5: 154, 103, 0;   /* #9a6700 ← --od-warn */
+  --semi-orange-6: 132, 88, 0;
+  --semi-orange-7: 108, 71, 0;
+
+  --semi-red-0: 255, 235, 233;    /* ← --od-danger-soft */
+  --semi-red-1: 255, 227, 224;
+  --semi-red-5: 207, 34, 46;      /* #cf222e ← --od-danger */
+  --semi-red-6: 178, 28, 39;
+  --semi-red-7: 146, 22, 32;
+
+  --semi-yellow-0: 255, 248, 197;
+  --semi-yellow-1: 255, 240, 168;
+  --semi-yellow-5: 154, 103, 0;
+  --semi-yellow-6: 132, 88, 0;
+  --semi-yellow-7: 108, 71, 0;
+
+  /* ---------- 圆角：与 --od-radius-* 对齐 ---------- */
+  --semi-border-radius-small: 6px;        /* ← --od-radius-sm */
+  --semi-border-radius-medium: 8px;       /* ← --od-radius-md */
+  --semi-border-radius-large: 12px;       /* ← --od-radius-lg */
+  --semi-border-radius-extra-small: 4px;
+
+  /* ---------- 字体：接管 Semi 对 body 的 Inter 设定 ---------- */
+  font-family: var(--od-font-body);
+}
+
+/* Semi 组件内部若有独立 font-family 声明，这里统一拉回项目字体栈 */
+.semi-typography,
+.semi-input,
+.semi-input-number,
+.semi-select,
+.semi-textarea,
+.semi-button,
+.semi-tag,
+.semi-table,
+.semi-form,
+.semi-nav,
+.semi-menu,
+.semi-card,
+.semi-modal,
+.semi-banner,
+.semi-toast,
+.semi-tooltip-content,
+.semi-popover-content,
+.semi-dropdown-menu,
+.semi-empty,
+.semi-descriptions,
+.semi-list,
+.semi-pagination,
+.semi-upload,
+.semi-switch,
+.semi-checkbox,
+.semi-radio,
+.semi-tabs,
+.semi-slider,
+.semi-image,
+.semi-avatar,
+.semi-spin,
+.semi-skeleton {
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   业务别名（供 Semi 组件 style prop 直接引用）
+   ========================================================================== */
+:root {
+  --vcrm-page-bg: var(--od-surface-warm);
+  --vcrm-surface: var(--od-surface);
+  --vcrm-border: var(--od-border);
+  --vcrm-border-soft: var(--od-border-soft);
+  --vcrm-fg: var(--od-fg);
+  --vcrm-fg-2: var(--od-fg-2);
+  --vcrm-muted: var(--od-muted);
+  --vcrm-accent: var(--od-accent);
+  --vcrm-success: var(--od-success);
+  --vcrm-warn: var(--od-warn);
+  --vcrm-danger: var(--od-danger);
+}

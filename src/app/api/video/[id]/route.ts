@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentSession } from "@/lib/session";
 import { requireRole } from "@/lib/rbac";
 import { queryVideoTask, cancelVideoTask } from "@/lib/ark-video";
+import { queryHappyWanTask } from "@/lib/happywan";
 import { refundVideoCredit, videoCostCredits } from "@/lib/video-billing";
 import { persistVideoUrl } from "@/lib/video-storage";
 
@@ -31,11 +32,22 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   if (!task.providerTaskId) {
     return NextResponse.json(task);
   }
-  const result = await queryVideoTask(task.providerTaskId);
+  // 按 provider 分流查询：方舟 Seedance / HappyWan
+  const isHappyWan = (() => {
+    if (!task.paramsJson) return false;
+    try {
+      return JSON.parse(task.paramsJson)?.provider === "happywan";
+    } catch {
+      return false;
+    }
+  })();
+  const result = isHappyWan
+    ? await queryHappyWanTask(task.providerTaskId)
+    : await queryVideoTask(task.providerTaskId);
   if (result.ok && result.status) {
     const data: Record<string, unknown> = { status: result.status };
     if (result.thumbnailUrl) data.thumbnailUrl = result.thumbnailUrl;
-    if (result.tokensUsed) data.tokensUsed = result.tokensUsed;
+    if ("tokensUsed" in result && result.tokensUsed) data.tokensUsed = result.tokensUsed;
     // succeeded 时转存视频 URL（防方舟 24h 过期）
     if (result.status === "succeeded" && result.videoUrl) {
       const { url, persisted } = await persistVideoUrl(result.videoUrl, task.id);

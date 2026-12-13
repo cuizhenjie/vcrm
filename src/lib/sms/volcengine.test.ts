@@ -93,7 +93,7 @@ describe("VolcengineProvider 发送", () => {
   });
 
   it("签名透传：sendText 用请求级 signName 覆盖默认签名", async () => {
-    const fetchMock = vi.fn(async () =>
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify({ ResponseMetadata: {}, Result: { MessageID: ["m"] } }), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -104,7 +104,7 @@ describe("VolcengineProvider 发送", () => {
   });
 
   it("火山返回 ResponseMetadata.Error 时判失败并透传错误码", async () => {
-    const fetchMock = vi.fn(async () =>
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(
         JSON.stringify({ ResponseMetadata: { Error: { Code: "InvalidTemplate", Message: "模板不存在" } } }),
         { status: 200 },
@@ -117,7 +117,7 @@ describe("VolcengineProvider 发送", () => {
   });
 
   it("HTTP 非 2xx 判失败", async () => {
-    const fetchMock = vi.fn(async () => new Response("bad gateway", { status: 502 }));
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response("bad gateway", { status: 502 }));
     vi.stubGlobal("fetch", fetchMock);
     const res = await VolcengineProvider.sendText({ mobile: "13800138000", content: "x" });
     expect(res.ok).toBe(false);
@@ -138,12 +138,12 @@ describe("VolcengineProvider 发送", () => {
     expect(checks[0].status).toBe("unknown");
     expect(checks[0].province).toBeUndefined();
 
-    const reports = await VolcengineProvider.queryStatus(["ext1"]);
+    const reports = await VolcengineProvider.queryStatus!(["ext1"]);
     expect(reports[0].status).toBe("unknown");
   });
 
   it("balance 不伪造假余额", async () => {
-    const b = await VolcengineProvider.balance();
+    const b = await VolcengineProvider.balance!();
     expect(b.ok).toBe(false);
   });
 });

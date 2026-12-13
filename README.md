@@ -17,6 +17,7 @@
 
 - `src/components/shaders/ShaderCanvas.tsx` — 手写 WebGL fragment shader 画布。性能策略：滚出视口/切后台暂停 rAF（IntersectionObserver + visibilitychange）、devicePixelRatio ≤1.75 且总像素预算 2.6MP、`prefers-reduced-motion` 只渲染静态一帧、WebGL 不可用/上下文丢失降级 CSS 渐变
 - `src/components/shaders/ShaderBackground.tsx` — 全站单实例背景，随路由自适应变体：**silk**（应用内页浅色流光）/ **nebula**（登录/注册/收银台深空沉浸式）
+- `src/components/shaders/ParticleField.tsx` — **3D 粒子场**：WebGL POINTS + 手写 vertex/fragment shader（波动流带 + 环境星尘、透视衰减、加色混合、品牌三色），动效由 **GSAP** 编排——入场 timeline（散布球面→汇聚流带）、`quickTo` 指针视差、ScrollTrigger 滚动编排（hero 滚出旋转渐隐 / section 滚入汇聚）。性能策略与 ShaderCanvas 一致；工作台经 `LazyParticleField` 懒加载（水合后再拉 GSAP chunk，不阻塞首屏）
 - `src/components/motion/TiltCard.tsx` — 指针跟随 3D 倾斜卡（工作台统计卡、定价卡）；触屏与 reduced-motion 自动禁用
 - `src/components/motion/CountUp.tsx` — 数字滚动动画（easeOutExpo）
 - `src/app/template.tsx` — 路由级入场转场；动效全部 transform/opacity 合成层，CSS stagger（`--d` 延迟变量）
@@ -133,3 +134,60 @@ npm run build && npm start   # 或 npm run dev
 - 活动详情页一键从响应人群圈人做二次触达：**有意向（热）/ 点击过（温）/ 已触达未点击（冷）**
 - 可换更有针对性的文案，对温热人群投放（转化率远高于冷名单）——「钱在跟进里」
 - `POST /api/campaigns` 传 `source:{fromCampaignId,audience}` 即从源活动结果建跟进活动
+
+## AI 图片生成（v1.2 · 火山方舟 Seedream）
+
+- **Agent Plan 套餐接口**：默认 `https://ark.cn-beijing.volces.com/api/plan/v3/images/generations`（套餐内按次计费），与视频共用 `ARK_API_KEY`；按量付费可设 `ARK_IMAGE_BASE_URL` 切回 `/api/v3`
+- 模型默认 `doubao-seedream-5.0-lite`（`ARK_IMAGE_MODEL` 可换 doubao-seedream-4-0 等），支持 1K/2K/4K/自适应尺寸、水印开关、seed 复现、最多 10 张参考图（图生图/垫图）
+- 页面：`/image`（侧边栏「营销触达 → 图片生成」），画廊式展示，点击看大图/下载
+- 计费：复用租户短信额度账本（1K=2 条 / 2K=4 条 / 4K=8 条，`IMAGE_CREDIT_*` 可调）；生成失败自动全额退还（幂等）
+- API：`GET/POST /api/image`、`DELETE /api/image/[id]`（视频 `ARK_VIDEO_API_PREFIX=/api/plan/v3` 同样可切套餐接口）
+- 图片 URL 有时效，请及时下载；需要永久转存可复用视频的 `VIDEO_S3_*` 转存体系
+
+
+## 后台 UI 改造：Semi Design（v1.3）
+
+- **组件库**：Semi Design（字节跳动 `@douyinfe/semi-ui` 2.105.2）接管全部**后台数据页**（工作台 / 触达 / 客户 / 画布 / 分析 / 线索 / 报表 / 会员 / 敏感词 / 意图词 / Webhook / 健康 / 设置 / 充值 / 视频 / 图片）；营销页（落地页 / 登录 / 注册 / 收银台）保留原有视觉
+- **主题桥接层**：`src/app/semi.css` 把项目 Primer 蓝 token（#0969da）单向映射到 Semi CSS 变量（--semi-blue-5）、灰阶/语义色/圆角/字体统一同源——**不另起炉灶**，全站色彩圆角字体一致
+  - 实现约束：`semi.min.css` 把调色板变量定义在 `body`（非 `:root`）且为非层叠样式，优先级高于 Tailwind `@layer base`；因此覆盖必须写在 `body` 作用域并**在 globals.css 之后加载**（见 `src/app/layout.tsx` 的 import 顺序）
+  - 同时必须显式接管 `body` 的 `font-family`，否则 Semi 的 Inter 会改写全站字体
+- **共享封装层**：`src/components/ui/semi.tsx` 收敛 `PageBody / Section / Card / StatCard / DataTable / StatusTag / Notice / Toolbar / Button / Form / Modal / Drawer`，业务页只从这里取组件，避免风格漂移
+- **壳层**：`AppShell` + `AppSidebar` 用 Semi `Layout / Sider / Nav` 重写（受控 selectedKeys + openKeys，路由跳转走 useRouter().push）；顶栏 `NotificationBell` 用 Semi `Popover + Badge`
+- **RSC 边界**：表格列含 render 函数，不能在服务端组件里定义 → 列定义下沉到客户端组件（`src/components/semi-data-table.tsx` + `src/components/campaigns-table.tsx`），服务端只传纯数据 rows
+- **本次新增未纳入版本管理的文件**：`src/app/semi.css`、`src/components/ui/semi.tsx`、`src/components/semi-data-table.tsx`、`src/components/campaigns-table.tsx`
+
+## AI 视频：HappyWan 一键直出 45 秒（v1.3）
+
+- **新增 provider**：`src/lib/happywan.ts`，双通道按 env 自动选择
+  - 通道 A（优先）阿里云百炼 Model Studio 直连：`DASHSCOPE_API_KEY` + `DASHSCOPE_WORKSPACE_ID` + `DASHSCOPE_REGION`；端点 `https://{ws}.{region}.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis`
+    - HappyWan 系列**必须走 workspace 专属域名**（通用 dashscope 域名不支持）
+    - HTTP 侧**仅支持异步**：请求必须带 `X-DashScope-Async: enable`，再轮询 `/api/v1/tasks/{task_id}`
+  - 通道 B Wan API 网关：`WAN_API_KEY` + `WAN_API_BASE`（默认 `https://wanapi.app`）→ `POST /happywan/v1/videos/generations` + 轮询 `/happywan/v1/tasks/{id}`
+- **能力矩阵**：时长 2–45s（含 `duration=-1` 智能时长）、分辨率 480P/720P/1080P、画幅 adaptive/21:9/16:9/4:3/1:1/3:4/9:16、`reference_task_type`（auto/reference/edit/extend）、提示词扩写、原生音频、seed、返回尾帧；**70 个全模态参考**（50 图 / 10 视频 / 10 音频）
+  - 约束：**首尾帧与参考素材互斥**；`edit` / `extend` 强制 adaptive 画幅且需参考视频
+- **计费**：`src/lib/video-billing.ts` 对 `provider=happywan` 改按秒计价（480P 0.3 元/秒、720P 0.6、1080P 1.2，输入视频秒数另计）换算短信额度；ark 保持原「档位价 × 时长倍率」口径
+- **API**：`POST /api/video` 接受 `provider`（ark/happywan），references 按 provider 分别校验；`GET /api/video` 远端对账按 provider 分流；`GET /api/video/capabilities` 返回各引擎配置状态与 HappyWan 参数上限
+- **页面**：`/video` 双引擎选择（含未配置禁用与提示）、**45s 一键直出**、参考素材管理（首帧/尾帧/参考图/参考视频/参考音频）、原生音频与提示词扩写开关
+
+## LibTV 创作场景（v1.3）
+
+- **官方技能库**：`libtv-labs/libtv-skills` 已安装到 `~/.agents/skills/libtv-skill/`（Python + `im.liblib.tv` OpenAPI）
+- **MCP**：已注册 `libtv`（streamable-http `https://mcp.liblib.tv/mcp`，`Authorization: Bearer ${LIBTV_ACCESS_KEY}`）；协议与鉴权方式已实测正确（无 key 返回 401 invalid_token）
+- **产品内入口**：`src/lib/video-scenes.ts` 提供 8 个场景模板（爆款拉片复刻 / TVC 商业广告片 / 皮克斯动画广告 / 短漫剧短剧 / 音乐 MV 导演 / 产品展示片 / 知识科普短片 / 15 秒图文短视频），对齐 LibTV Skill Hub 方法论，作为 `/video` 的「场景模板」弹窗入口
+- LibTV 官方**没有公开通用 REST API**，故产品内以「场景模板」承载其创作方法，实际成片走已注册的 MCP + 已安装的 skill
+
+
+### 响应式与状态文案（v1.3 收口）
+
+- **窄屏（<1024px）侧边栏改抽屉**：固定 232px 侧栏会把内容区挤到 ~150px，导致标题截断、表格不可读 → `AppShell` 用 `matchMedia`（与 Tailwind `lg` 断点一致）判定窄屏，改为 Semi `SideSheet` 抽屉 + 顶栏汉堡按钮；路由切换自动收起
+- **顶栏让位**：`Topbar` 的 `md:pl-[268px]` 改为 `pl-14 md:pl-14 lg:pl-[268px]`（窄屏 56px 让出菜单按钮，桌面让出折叠开关）
+- **状态文案全站同源**：`STATUS_LABEL` 收敛到 `src/components/ui/semi.tsx`，覆盖状态 / 额度账本原因 / 短信通道 / 事件来源 / Webhook 事件类型 / 触达阶段；`StatusTag` 默认查表，页面不再各自维护副本
+- **删除死代码**：`src/components/ui/sidebar.tsx`（773 行 shadcn 侧边栏）已无引用，随 Semi `Nav` 重写一并移除
+
+### 验收证据（本地生产构建，2026-12-13）
+
+- `npx tsc --noEmit` → 0 error；`npm run build` → 33 页静态生成成功
+- 生产模式起服（3100）逐页截图核对：工作台 / 触达任务 / 线索池 / 视频 / 分析 / 客户 / 模板 / 设置 / 报表 / 画布 / 落地页
+- 交互验证：场景模板弹窗可开，选中「TVC 商业广告片」自动填充 1080P / 30s / 16:9 + 完整脚本；通知铃铛走 Semi `Popover + Badge`
+- 窄屏 390px 验证：内容全宽、标题完整、抽屉可拉出
+- 浏览器控制台：无 JS 报错（仅 1 条 a11y 提示：表单字段缺 id/name）

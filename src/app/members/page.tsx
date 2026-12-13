@@ -1,6 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Topbar, Tag } from "@/components/ui";
+import { Plus } from "lucide-react";
+import { Topbar } from "@/components/shell";
+import {
+  Button,
+  ButtonOutline,
+  DataTable,
+  Form,
+  Notice,
+  PageBody,
+  RowAction,
+  Section,
+  Select,
+  StatCard,
+  StatusTag,
+  Tag,
+} from "@/components/ui/semi";
 
 const ROLE_LABEL: Record<string, string> = { owner: "所有者", admin: "管理员", sales: "运营", viewer: "只读" };
 
@@ -73,81 +88,144 @@ export default function MembersPage() {
     load();
   };
 
+  const activeCount = list.filter((m) => m.status === "active").length;
+
   return (
     <>
       <Topbar title="成员管理" sub="团队协作 · 角色 · 成员席位">
-        <button className="btn btn-pri" onClick={() => setShowForm(!showForm)}>+ 邀请成员</button>
+        <Button icon={<Plus className="h-4 w-4" />} onClick={() => setShowForm(!showForm)}>
+          邀请成员
+        </Button>
       </Topbar>
-      <div className="p-4 md:p-6 space-y-5 reveal">
-        {showForm && (
-          <div className="card p-5">
-            <div className="font-semibold mb-4">邀请新成员</div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <input className="input" placeholder="邮箱" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              <input className="input" placeholder="姓名（可选）" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                <option value="admin">管理员</option>
-                <option value="sales">运营</option>
-                <option value="viewer">只读</option>
-              </select>
-              <input className="input" type="password" placeholder="初始密码（至少8位）" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-            </div>
-            {err && <div className="text-sm text-danger mt-2">{err}</div>}
-            <div className="flex gap-2 mt-3">
-              <button className="btn btn-pri" onClick={invite} disabled={busy}>{busy ? "邀请中…" : "邀请"}</button>
-              <button className="btn" onClick={() => setShowForm(false)}>取消</button>
-            </div>
+      <PageBody>
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-3.5">
+            <StatCard label="成员总数" value={list.length} hint="含所有角色" tone="info" />
+            <StatCard label="启用中" value={activeCount} hint="可登录后台" tone="ok" />
+            <StatCard label="已停用" value={list.length - activeCount} hint="保留席位" tone="neutral" />
           </div>
-        )}
 
-        <div className="card overflow-hidden">
-          <div className="font-semibold p-5 pb-3">成员列表（{list.length}）</div>
-          <div className="overflow-x-auto"><table className="w-full">
-            <thead>
-              <tr><th className="th">姓名</th><th className="th">邮箱</th><th className="th">角色</th><th className="th">状态</th><th className="th">操作</th></tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td className="td text-ink3" colSpan={5}>加载中…</td></tr>
-              ) : list.length === 0 ? (
-                <tr><td className="td text-ink3" colSpan={5}>暂无成员</td></tr>
-              ) : list.map((m) => (
-                <tr key={m.id}>
-                  <td className="td font-medium">{m.name || "—"}</td>
-                  <td className="td text-ink2">{m.email}</td>
-                  <td className="td">
-                    {m.role === "owner" ? (
-                      <span className="tag bg-violet-50 text-primary">{ROLE_LABEL[m.role]}</span>
+          {showForm && (
+            <Section
+              title="邀请新成员"
+              description="角色决定可操作范围；所有者不可被修改或删除"
+              extra={<ButtonOutline size="small" onClick={() => setShowForm(false)}>收起</ButtonOutline>}
+            >
+              <Form initValues={form}>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Form.Input
+                    field="email"
+                    label="邮箱"
+                    placeholder="name@company.com"
+                    onChange={(v) => setForm((f) => ({ ...f, email: String(v ?? "") }))}
+                  />
+                  <Form.Input
+                    field="name"
+                    label="姓名（可选）"
+                    placeholder="张三"
+                    onChange={(v) => setForm((f) => ({ ...f, name: String(v ?? "") }))}
+                  />
+                  <Form.Select
+                    field="role"
+                    label="角色"
+                    style={{ width: "100%" }}
+                    onChange={(v) => setForm((f) => ({ ...f, role: String(v) }))}
+                  >
+                    <Select.Option value="admin">管理员</Select.Option>
+                    <Select.Option value="sales">运营</Select.Option>
+                    <Select.Option value="viewer">只读</Select.Option>
+                  </Form.Select>
+                  <Form.Input
+                    field="password"
+                    label="初始密码（至少 8 位）"
+                    type="password"
+                    placeholder="至少 8 位"
+                    onChange={(v) => setForm((f) => ({ ...f, password: String(v ?? "") }))}
+                  />
+                </div>
+              </Form>
+
+              {err && <Notice type="danger" title="邀请失败" description={err} />}
+
+              <div className="mt-4 flex gap-2">
+                <Button loading={busy} onClick={invite}>
+                  {busy ? "邀请中…" : "邀请"}
+                </Button>
+                <ButtonOutline onClick={() => setShowForm(false)}>取消</ButtonOutline>
+              </div>
+            </Section>
+          )}
+
+          <Section
+            title="成员列表"
+            description="点击角色下拉即可调整成员权限"
+            extra={<Tag size="small" type="light" color="grey">{list.length} 人</Tag>}
+            noBodyPadding
+          >
+            <DataTable
+              columns={[
+                {
+                  title: "姓名",
+                  dataIndex: "name",
+                  render: (v: string) => <span className="font-medium text-foreground">{v || "—"}</span>,
+                },
+                {
+                  title: "邮箱",
+                  dataIndex: "email",
+                  render: (v: string) => <span className="text-muted-foreground">{v}</span>,
+                },
+                {
+                  title: "角色",
+                  dataIndex: "role",
+                  render: (v: string, row: any) =>
+                    v === "owner" ? (
+                      <Tag size="small" type="light" color="blue">{ROLE_LABEL[v]}</Tag>
                     ) : (
-                      <select
-                        className="text-xs border-none bg-transparent outline-none cursor-pointer"
-                        value={m.role}
-                        onChange={(e) => changeRole(m.id, e.target.value)}
+                      <Select
+                        size="small"
+                        value={v}
+                        onChange={(nv) => changeRole(row.id, String(nv))}
+                        style={{ width: 88 }}
+                        aria-label="成员角色"
                       >
-                        <option value="admin">管理员</option>
-                        <option value="sales">运营</option>
-                        <option value="viewer">只读</option>
-                      </select>
-                    )}
-                  </td>
-                  <td className="td"><Tag s={m.status} /></td>
-                  <td className="td whitespace-nowrap">
-                    {m.role !== "owner" && (
-                      <>
-                        <button className="text-xs text-warn hover:underline mr-2" onClick={() => toggleStatus(m.id, m.status)}>
-                          {m.status === "active" ? "禁用" : "启用"}
-                        </button>
-                        <button className="text-xs text-accent hover:underline mr-2" onClick={() => resetPwd(m.id)}>重置密码</button>
-                        <button className="text-xs text-danger hover:underline" onClick={() => del(m.id, m.name || m.email)}>删除</button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table></div>
+                        <Select.Option value="admin">管理员</Select.Option>
+                        <Select.Option value="sales">运营</Select.Option>
+                        <Select.Option value="viewer">只读</Select.Option>
+                      </Select>
+                    ),
+                },
+                {
+                  title: "状态",
+                  dataIndex: "status",
+                  render: (v: string) => <StatusTag status={v} />,
+                },
+                {
+                  title: "操作",
+                  width: 210,
+                  render: (_: unknown, row: any) =>
+                    row.role === "owner" ? (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <RowAction onClick={() => toggleStatus(row.id, row.status)}>
+                          {row.status === "active" ? "禁用" : "启用"}
+                        </RowAction>
+                        <RowAction onClick={() => resetPwd(row.id)}>重置密码</RowAction>
+                        <RowAction danger onClick={() => del(row.id, row.name || row.email)}>删除</RowAction>
+                      </div>
+                    ),
+                },
+              ]}
+              dataSource={list}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              scroll={{ y: 420 }}
+              emptyText="暂无成员，点击右上角「邀请成员」添加"
+            />
+          </Section>
         </div>
-      </div>
+      </PageBody>
     </>
   );
 }

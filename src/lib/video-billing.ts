@@ -19,10 +19,51 @@ const PRICE_TABLE: Record<string, number> = {
   "4k": 40,
 };
 
-/** 根据参数计算视频消耗的额度（条）。 */
-export function videoCostCredits(params?: { resolution?: string; duration?: number }): number {
-  const resolution = params?.resolution ?? "1080p";
+/**
+ * HappyWan 单价（元/秒，标准版官方定价）：
+ *   480P 0.3 / 720P 0.6 / 1080P 1.2
+ * 参考视频的输入秒数按同档位单价另计（官方规则：输入 + 输出均计费）。
+ */
+const HAPPYWAN_PRICE_PER_SEC: Record<string, number> = {
+  "480p": 0.3,
+  "720p": 0.6,
+  "1080p": 1.2,
+};
+
+/** 视频额度单位：1 条额度 = smsUnitCostFen() 分（默认 5 分/条）。 */
+const UNIT_COST_FEN = () => {
+  const raw = process.env.SMS_UNIT_COST?.trim();
+  const n = raw ? Number(raw) : 5;
+  return (Number.isFinite(n) && n >= 0 ? n : 5) * 100;
+};
+
+/**
+ * 根据参数计算视频消耗的额度（条）。
+ *
+ * 两种计费口径：
+ *   - 方舟 Seedance（provider=ark / 未指定）：沿用「档位价 × 时长倍率」的粗粒度口径。
+ *   - HappyWan（provider=happywan）：按秒计价，元 → 额度换算，支持 45s 直出。
+ */
+export function videoCostCredits(params?: {
+  resolution?: string;
+  duration?: number;
+  provider?: string;
+  inputVideoDuration?: number;
+}): number {
+  const provider = params?.provider ?? "ark";
+  const resolution = (params?.resolution ?? "1080p").toLowerCase();
   const duration = params?.duration ?? 5;
+
+  if (provider === "happywan") {
+    const perSec = HAPPYWAN_PRICE_PER_SEC[resolution] ?? 1.2;
+    // duration=-1（模型自选）按上限 45s 预留
+    const outSec = duration === -1 ? 45 : duration;
+    const inSec = params?.inputVideoDuration ?? 0;
+    const fen = Math.ceil((outSec + inSec) * perSec * 100);
+    const unitFen = UNIT_COST_FEN();
+    return unitFen > 0 ? Math.max(1, Math.ceil(fen / unitFen)) : Math.max(1, Math.ceil(fen / 500));
+  }
+
   const base = PRICE_TABLE[resolution] ?? 20;
   const multiplier = Math.max(1, Math.round(duration / 5));
   return base * multiplier;

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM Signal Fold</title>
+  <desc>A bar cut at 45 degrees that turns upward and ends in a free lozenge, reading as a touch that turns once and lands.</desc>
+  <g fill="#111111">
+    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
+    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
+    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
+  </g>
+</svg>

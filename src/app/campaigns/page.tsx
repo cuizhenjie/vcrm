@@ -1,39 +1,53 @@
 import { db } from "@/lib/db";
-import { Topbar, Tag } from "@/components/ui";
+import { Topbar } from "@/components/shell";
 import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Button, PageBody, Section, Tag } from "@/components/ui/semi";
+import CampaignsTable from "@/components/campaigns-table";
 import { currentTenantId } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
+const TYPE_LABEL: Record<string, string> = {
+  text_sms: "文本短信",
+  video_sms: "视频短信",
+  flash: "闪信",
+  text: "文本",
+  mms: "彩信",
+};
+
 export default async function Campaigns() {
   const tenantId = currentTenantId();
-  const list = await db.campaign.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" }, include: { template: true } });
+  const list = await db.campaign.findMany({
+    where: { tenantId },
+    orderBy: { createdAt: "desc" },
+    include: { template: true },
+  });
+
+  /**
+   * Semi Table 的 render 回调是函数，无法从 Server Component 传给 Client Component
+   * （RSC 序列化会直接报错）。列定义与渲染整体放在客户端侧（components/campaigns-table.tsx），
+   * 服务端只传纯数据行——数据获取仍走服务端 Prisma。
+   */
   return (
     <>
       <Topbar title="触达任务" sub="营销触达">
-        <Link href="/campaigns/new" className="btn btn-pri">＋ 新建任务</Link>
+        <Link href="/campaigns/new">
+          <Button size="small" icon={<Plus className="h-4 w-4" />}>
+            新建任务
+          </Button>
+        </Link>
       </Topbar>
-      <div className="p-4 md:p-6 reveal">
-        <div className="card overflow-hidden">
-          <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr><th className="th">任务名称</th><th className="th">类型</th><th className="th">状态</th><th className="th">总数</th><th className="th">已发送</th><th className="th">创建时间</th><th className="th">操作</th></tr></thead>
-            <tbody>
-              {list.map((c) => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="td font-medium">{c.name}</td>
-                  <td className="td"><Tag s={c.type} /></td>
-                  <td className="td"><Tag s={c.status} /></td>
-                  <td className="td">{c.total}</td>
-                  <td className="td">{c.sent}</td>
-                  <td className="td text-ink3">{new Date(c.createdAt).toLocaleString("zh-CN")}</td>
-                  <td className="td"><Link href={`/campaigns/${c.id}`} className="text-accent">详情</Link></td>
-                </tr>
-              ))}
-              {list.length === 0 && <tr><td className="td text-ink3" colSpan={7}>暂无任务</td></tr>}
-            </tbody>
-          </table></div>
-        </div>
-      </div>
+      <PageBody>
+        <Section
+          title="任务列表"
+          description="点击任务名称查看发送详情与转化数据"
+          extra={<Tag size="small" type="light" color="grey">{list.length} 个任务</Tag>}
+          noBodyPadding
+        >
+          <CampaignsTable rows={list} />
+        </Section>
+      </PageBody>
     </>
   );
 }
