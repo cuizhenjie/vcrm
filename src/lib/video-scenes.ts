@@ -130,3 +130,120 @@ export const VIDEO_SCENES: VideoScene[] = [
 export function getScene(key: string): VideoScene | undefined {
   return VIDEO_SCENES.find((s) => s.key === key);
 }
+
+/**
+ * LibTV 画布工作流配置
+ * ------------------------------------------------------------------
+ * 官方 CLI（skill: libtv-cli）的能力链：
+ *   script 节点（scriptText 模型）→ 结构化分镜行
+ *   script storyboard（scriptImage 模型）→ 按行派生图片并逐张出图
+ *
+ * 这里把每个场景映射到「脚本模型 + 分镜图模型 + 张数 + 比例」，
+ * 模型取自 libtv model search --type script 的实际 supportModels：
+ *   scriptText  : aurora-3-prime（GVLM 3.1 Pro，多模态文本）
+ *   scriptImage : nebula-ultra（一致性最好）、seedream-4（中文文字/海报）、
+ *                 nebula-2-flash（快）、z-image（真实感）
+ */
+export interface LibtvSceneProfile {
+  /** 脚本模型（scriptText 维度） */
+  scriptModel: string;
+  /** 分镜图模型（scriptImage 维度） */
+  imageModel: string;
+  /** 分镜张数 */
+  shotCount: number;
+  /** 分镜图比例 */
+  ratio: string;
+  /** 给脚本模型的指令（结构化分镜行） */
+  scriptPrompt: string;
+}
+
+const SCRIPT_MODEL = "aurora-3-prime";
+
+export const LIBTV_SCENE_PROFILES: Record<string, LibtvSceneProfile> = {
+  "viral-remake": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "nebula-ultra",
+    shotCount: 8,
+    ratio: "9:16",
+    scriptPrompt:
+      "拆解这条参考视频的镜头节奏：逐镜给出景别、机位角度、运镜方式、时长与情绪转折，保留原片的节奏点位置。画面描述里只保留节奏与镜头语言，把主体替换为新主体。只输出分镜行，不要解释。"
+  },
+  "tvc-ad": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "seedream-4",
+    shotCount: 8,
+    ratio: "16:9",
+    scriptPrompt:
+      "为这支电视广告片写分镜：开篇 3 秒产品特写抓注意力，中段依次展示核心卖点与使用场景，结尾品牌落板与购买引导。逐镜给出景别、运镜、光线氛围与画面描述，主形象与包装描述在全片保持一致。只输出分镜行。"
+  },
+  "pixar-ad": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "nebula-ultra",
+    shotCount: 6,
+    ratio: "16:9",
+    scriptPrompt:
+      "为皮克斯风格动画宣传片写分镜：先设计一个亲和的卡通角色形象（外貌、服装、配色），再安排它在工作场景中展示服务过程的 6 个镜头。角色描述在全片逐字复用，保证跨镜头一致。只输出分镜行。"
+  },
+  "short-drama": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "nebula-ultra",
+    shotCount: 10,
+    ratio: "9:16",
+    scriptPrompt:
+      "按剧情节奏写分镜：开场建立冲突，中段推进并留一次情绪转折，结尾留悬念。逐镜给出景别、角色表情与动作、环境与光影。角色外貌与服装描述在全片逐字复用。只输出分镜行。"
+  },
+  mv: {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "nebula-2-flash",
+    shotCount: 8,
+    ratio: "16:9",
+    scriptPrompt:
+      "按音乐结构写 MV 分镜：主歌铺陈意象，副歌情绪推高、镜头运动加强，间奏留白用空镜或特写。逐镜给出景别、运镜与光影色彩，与音乐情绪起伏对齐。只输出分镜行。"
+  },
+  "product-showcase": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "seedream-4",
+    shotCount: 6,
+    ratio: "16:9",
+    scriptPrompt:
+      "为高端产品展示片写分镜：6 个镜头全部围绕材质细节展开（金属反光、织物纹理、玻璃通透），每镜标注景别与光线方案（主光/轮廓光/反射光）。节奏舒缓。只输出分镜行。"
+  },
+  "knowledge-clip": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "seedream-4",
+    shotCount: 8,
+    ratio: "9:16",
+    scriptPrompt:
+      "为科普短视频写分镜：先用 2 镜日常场景建立共鸣，再自然转场到原理演示，最后 1-2 镜给出关键结论。画面上预留字幕安全区，节奏由慢到快。只输出分镜行。"
+  },
+  "image-video": {
+    scriptModel: SCRIPT_MODEL,
+    imageModel: "seedream-4",
+    shotCount: 5,
+    ratio: "9:16",
+    scriptPrompt:
+      "为图文短视频写分镜：以参考图为中心构图，逐镜给出轻微缩放与位移方式，并在画面上下各预留标题区与说明区（不含任何文字）。只输出分镜行。"
+  }
+};
+
+/** 取场景的 LibTV 配置 */
+export function getLibtvProfile(key: string): LibtvSceneProfile | undefined {
+  return LIBTV_SCENE_PROFILES[key];
+}
+
+/**
+ * 填充提示词占位符。
+ * 未提供主体时用场景默认表述，避免把 {product} 原样发给模型。
+ */
+export function fillSceneTemplate(template: string, subject?: string): string {
+  const fallback = "目标主体";
+  const s = (subject ?? "").trim() || fallback;
+  return template
+    .replace(/\{product\}/g, s)
+    .replace(/\{subject\}/g, s)
+    .replace(/\{scene\}/g, `${s} 所在的真实使用场景`)
+    .replace(/\{story\}/g, `${s} 的一段小故事`)
+    .replace(/\{mood\}/g, `${s} 的情绪氛围`)
+    .replace(/\{topic\}/g, s)
+    .replace(/\{duration\}/g, "30");
+}

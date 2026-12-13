@@ -23,7 +23,7 @@ import {
   Toast,
   Toolbar,
 } from "@/components/ui/semi";
-import { VIDEO_SCENES, type VideoScene } from "@/lib/video-scenes";
+import { LIBTV_SCENE_PROFILES, VIDEO_SCENES, type VideoScene } from "@/lib/video-scenes";
 
 type Provider = "ark" | "happywan";
 type MediaType = "first_frame" | "last_frame" | "reference_image" | "reference_video" | "reference_audio";
@@ -80,6 +80,24 @@ export default function VideoPage() {
   const [notice, setNotice] = useState("");
   const [caps, setCaps] = useState<{ ark: { configured: boolean; label: string }; happywan: { configured: boolean; label: string } } | null>(null);
   const [sceneModal, setSceneModal] = useState(false);
+  /** LibTV 画布工作流状态 */
+  const [libtv, setLibtv] = useState<{
+    installed: boolean;
+    version: string | null;
+    loggedIn: boolean;
+    projects: { uuid: string; name: string }[];
+    reason?: string;
+  } | null>(null);
+  const [libtvProject, setLibtvProject] = useState("");
+  const [libtvSubject, setLibtvSubject] = useState("");
+  const [libtvBusy, setLibtvBusy] = useState(false);
+  const [libtvTask, setLibtvTask] = useState<{
+    id: string;
+    status: string;
+    stage: string;
+    log: string[];
+    error?: string;
+  } | null>(null);
   const [mediaModal, setMediaModal] = useState(false);
   const [mediaType, setMediaType] = useState<MediaType>("reference_image");
   const [mediaUrl, setMediaUrl] = useState("");
@@ -95,6 +113,16 @@ export default function VideoPage() {
     fetch("/api/video/capabilities")
       .then((r) => r.json())
       .then(setCaps)
+      .catch(() => {});
+    // LibTV CLI 状态（安装 / 登录 / 画布项目）
+    fetch("/api/libtv")
+      .then((r) => r.json())
+      .then((d) => {
+        setLibtv(d);
+        if (Array.isArray(d?.projects) && d.projects.length) {
+          setLibtvProject((prev) => prev || d.projects[0].uuid);
+        }
+      })
       .catch(() => {});
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
@@ -161,6 +189,48 @@ export default function VideoPage() {
     }
     load();
   };
+
+  /** 把场景派发到 LibTV 画布：官方 CLI 写剧本 → 生成分镜图组 */
+  const runLibtvScene = async (scene: VideoScene) => {
+    if (!libtvProject) {
+      setErr("请先在上方选择 LibTV 画布项目");
+      return;
+    }
+    setLibtvBusy(true);
+    setErr("");
+    try {
+      const res = await fetch("/api/libtv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sceneKey: scene.key, project: libtvProject, subject: libtvSubject }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setErr(d.error || "LibTV 任务创建失败");
+        return;
+      }
+      setLibtvTask({ id: d.taskId, status: "running", stage: "已提交", log: [] });
+      setNotice(`已在 LibTV 画布派发「${scene.name}」：写剧本 → 生成分镜图`);
+    } catch {
+      setErr("LibTV 请求失败");
+    } finally {
+      setLibtvBusy(false);
+    }
+  };
+
+  // LibTV 任务轮询（终态停止）
+  useEffect(() => {
+    if (!libtvTask || libtvTask.status === "succeeded" || libtvTask.status === "failed") return;
+    const t = setInterval(async () => {
+      try {
+        const d = await fetch(`/api/libtv?taskId=${libtvTask.id}`).then((r) => r.json());
+        if (d?.id) setLibtvTask(d);
+      } catch {
+        /* 忽略单次轮询失败 */
+      }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [libtvTask?.id, libtvTask?.status]);
 
   const applySceneTemplate = (scene: VideoScene) => {
     const p = buildSceneParams(scene);
@@ -454,8 +524,50 @@ export default function VideoPage() {
         <div className="space-y-5">
           <Notice
             type="info"
-            description="场景来自 LibTV Skill Hub 的高频创作方法（爆款拉片复刻 / 广告片 / 短漫剧 / MV 等）。选一个即自动填好提示词与参数，可再微调后提交。"
+            description="场景来自 LibTV 的高频创作方法（爆款拉片复刻 / 广告片 / 短漫剧 / MV 等）。点卡片即自动填好提示词与参数；也可以用「生成分镜」直接派发到 LibTV 画布，由官方 CLI 写剧本并逐张出图。"
           />
+          {/* ---------------- LibTV 画布工作流 ---------------- */}
+          <div className="rounded-xl border border-border p-3">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              LibTV 画布工作流
+            </div>
+            {!libtv ? (
+              <div className="text-xs text-muted-foreground">正在检测 libtv CLI…</div>
+            ) : !libtv.installed ? (
+              <Notice type="warning" description={libtv.reason || "libtv CLI 未安装"} />
+            ) : !libtv.loggedIn ? (
+              <Notice
+                type="warning"
+                description={libtv.reason || "LibTV 未登录，请先在终端执行 libtv login web"}
+              />
+            ) : (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-muted-foreground">画布项目</span>
+                  <Select
+                    value={libtvProject}
+                    onChange={(v) => setLibtvProject(String(v))}
+                    style={{ width: 240 }}
+                    placeholder="选择画布项目"
+                  >
+                    {libtv.projects.map((pr) => (
+                      <Select.Option key={pr.uuid} value={pr.uuid}>
+                        {pr.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                  <Tag size="small" type="light" color="grey">
+                    CLI v{libtv.version}
+                  </Tag>
+                </div>
+                <Input
+                  value={libtvSubject}
+                  onChange={(v) => setLibtvSubject(String(v ?? ""))}
+                  placeholder="主体 / 产品（可选，用于填充提示词，如：冷萃咖啡液）"
+                />
+              </div>
+            )}
+          </div>
           {sceneGroups.map(([cat, list]) => (
             <div key={cat}>
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{cat}</div>
@@ -476,11 +588,25 @@ export default function VideoPage() {
                       </div>
                       <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{s.summary}</div>
                     </div>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                       <Tag size="small" type="light" color="blue">{s.duration}s</Tag>
                       <Tag size="small" type="light" color="grey">{RATIO_LABEL[s.ratio] ?? s.ratio}</Tag>
                       {s.needRefVideo && <Tag size="small" type="light" color="orange">需参考视频</Tag>}
                       {s.needRefImage && <Tag size="small" type="light" color="green">需参考图</Tag>}
+                      {LIBTV_SCENE_PROFILES[s.key] && (
+                        <Button
+                          size="small"
+                          theme="light"
+                          type="tertiary"
+                          loading={libtvBusy}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            runLibtvScene(s);
+                          }}
+                        >
+                          生成分镜 {LIBTV_SCENE_PROFILES[s.key].shotCount} 张
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -488,6 +614,37 @@ export default function VideoPage() {
             </div>
           ))}
         </div>
+      </Modal>
+
+      {/* ---------------- LibTV 任务进度 ---------------- */}
+      <Modal
+        title="LibTV 分镜任务"
+        visible={!!libtvTask}
+        onCancel={() => setLibtvTask(null)}
+        footer={
+          <Button type="tertiary" theme="light" onClick={() => setLibtvTask(null)}>
+            关闭
+          </Button>
+        }
+        width={640}
+      >
+        {libtvTask && (
+          <div className="space-y-3">
+            <Notice
+              type={
+                libtvTask.status === "failed"
+                  ? "danger"
+                  : libtvTask.status === "succeeded"
+                    ? "success"
+                    : "info"
+              }
+              description={libtvTask.error || libtvTask.stage}
+            />
+            <pre className="max-h-60 overflow-auto rounded-lg bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
+              {libtvTask.log?.length ? libtvTask.log.join("\n") : "等待 CLI 输出…"}
+            </pre>
+          </div>
+        )}
       </Modal>
 
       {/* ---------------- 添加素材弹窗 ---------------- */}

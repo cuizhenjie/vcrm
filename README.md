@@ -169,12 +169,23 @@ npm run build && npm start   # 或 npm run dev
 - **API**：`POST /api/video` 接受 `provider`（ark/happywan），references 按 provider 分别校验；`GET /api/video` 远端对账按 provider 分流；`GET /api/video/capabilities` 返回各引擎配置状态与 HappyWan 参数上限
 - **页面**：`/video` 双引擎选择（含未配置禁用与提示）、**45s 一键直出**、参考素材管理（首帧/尾帧/参考图/参考视频/参考音频）、原生音频与提示词扩写开关
 
-## LibTV 创作场景（v1.3）
+## LibTV 画布工作流（v1.3 · 官方 CLI）
 
-- **官方技能库**：`libtv-labs/libtv-skills` 已安装到 `~/.agents/skills/libtv-skill/`（Python + `im.liblib.tv` OpenAPI）
-- **MCP**：已注册 `libtv`（streamable-http `https://mcp.liblib.tv/mcp`，`Authorization: Bearer ${LIBTV_ACCESS_KEY}`）；协议与鉴权方式已实测正确（无 key 返回 401 invalid_token）
-- **产品内入口**：`src/lib/video-scenes.ts` 提供 8 个场景模板（爆款拉片复刻 / TVC 商业广告片 / 皮克斯动画广告 / 短漫剧短剧 / 音乐 MV 导演 / 产品展示片 / 知识科普短片 / 15 秒图文短视频），对齐 LibTV Skill Hub 方法论，作为 `/video` 的「场景模板」弹窗入口
-- LibTV 官方**没有公开通用 REST API**，故产品内以「场景模板」承载其创作方法，实际成片走已注册的 MCP + 已安装的 skill
+- **接入方式**：官方命令行 `libtv`（技能 `libtv-cli`），已安装到 `~/.libtv/libtv`（v1.0.2）。
+  官方一键安装脚本：`~/.agents/skills/libtv-cli/scripts/install-libtv-cli.sh`（幂等；会自动在 shell profile 追加 PATH 并带标记行，不会重复写）
+- **核心链路**（已封装为产品内可执行工作流）：
+  - `libtv node create -t script --prompt ... --set model=aurora-3-prime --run` → 生成结构化分镜行
+  - `libtv script storyboard <脚本节点> -s model=seedream-4 -s aspectRatio=16:9` → 按分镜行派生图片节点并逐张出图
+- **封装层**：`src/lib/libtv-cli.ts`
+  - 以**参数数组**方式 spawn，**不经 shell**，避免用户输入被当作命令执行
+  - `GET /api/libtv` → CLI 安装 / 登录 / 画布项目 / 可用模型状态
+  - `POST /api/libtv` → 派发场景任务（后台执行，两步可能耗时数分钟，前端按 taskId 轮询）
+- **场景映射**：`src/lib/video-scenes.ts` 的 `LIBTV_SCENE_PROFILES`，逐场景给出脚本模型、分镜图模型、张数与比例。
+  模型取自 `libtv model search --type script` 的实际 supportModels：
+  - scriptText：`aurora-3-prime`（GVLM 3.1 Pro，多模态文本）
+  - scriptImage：`nebula-ultra`（跨镜头一致性最好，适合角色/产品一致）、`seedream-4`（支持中文文字与海报）、`nebula-2-flash`（出图快）、`z-image`（真实感）
+- **产品内入口**：`/video` →「场景模板」弹窗 → 选择画布项目 + 填主体 → 点「生成分镜 N 张」；卡片点击仍为套用提示词到 HappyWan 直出
+- **登录**：官方 CLI 用自有凭据文件，需先在终端执行 `libtv login web`（或 `libtv login phone`）；未登录时前端与接口均给出明确提示，不会静默失败
 
 
 ### 响应式与状态文案（v1.3 收口）
