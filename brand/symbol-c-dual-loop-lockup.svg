@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM</title>
+  <g transform="translate(0,76) scale(0.40625)">
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
+  </g>
+  <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
+</svg>

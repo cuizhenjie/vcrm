@@ -1,152 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="984" viewBox="0 0 1600 984"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="984" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">VCRM 复合主题 logo 概念</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">双背景适配（浅色后台 + 深色粒子场）· Primer 蓝 #0969da</text><rect x="60" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
-  <title id="c0-t">VCRM Particle Pulse</title>
-  <desc>Five dots on a 45 degree axis with radii in geometric progression, reading as dispersed signals converging into one decisive reach.</desc>
-  <circle cx="37" cy="219" r="7"/>
-  <circle cx="79" cy="177" r="9"/>
-  <circle cx="121" cy="135" r="12"/>
-  <circle cx="163" cy="93" r="16"/>
-  <circle cx="205" cy="51" r="21"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="984" viewBox="0 0 1600 984"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="984" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">Logo concepts</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Concepts for review — pick a direction (or tell me what you like in each).</text><rect x="60" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c0-t">VCRM Beacon</title>
+  <desc>A solid disc with a sharp spike running out of its edge: one touch launched with force toward a single target.</desc>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 860 256" x="90" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
   <title id="l0-t">VCRM</title>
   <g transform="translate(0,76) scale(0.40625)">
-  <circle cx="37" cy="219" r="7"/>
-  <circle cx="79" cy="177" r="9"/>
-  <circle cx="121" cy="135" r="12"/>
-  <circle cx="163" cy="93" r="16"/>
-  <circle cx="205" cy="51" r="21"/>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
   </g>
   <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="90" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
-  <title id="s064-t">VCRM Particle Pulse</title>
-  <desc>Five dots on a 45 degree axis with radii in geometric progression, reading as dispersed signals converging into one decisive reach.</desc>
-  <circle cx="37" cy="219" r="7"/>
-  <circle cx="79" cy="177" r="9"/>
-  <circle cx="121" cy="135" r="12"/>
-  <circle cx="163" cy="93" r="16"/>
-  <circle cx="205" cy="51" r="21"/>
+  <title id="s064-t">VCRM Beacon</title>
+  <desc>A solid disc with a sharp spike running out of its edge: one touch launched with force toward a single target.</desc>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
 </svg>
 </g><text x="122" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="180" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
-  <title id="s032-t">VCRM Particle Pulse</title>
-  <desc>Five dots on a 45 degree axis with radii in geometric progression, reading as dispersed signals converging into one decisive reach.</desc>
-  <circle cx="37" cy="219" r="7"/>
-  <circle cx="79" cy="177" r="9"/>
-  <circle cx="121" cy="135" r="12"/>
-  <circle cx="163" cy="93" r="16"/>
-  <circle cx="205" cy="51" r="21"/>
+  <title id="s032-t">VCRM Beacon</title>
+  <desc>A solid disc with a sharp spike running out of its edge: one touch launched with force toward a single target.</desc>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
 </svg>
 </g><text x="196" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="238" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
-  <title id="s016-t">VCRM Particle Pulse</title>
-  <desc>Five dots on a 45 degree axis with radii in geometric progression, reading as dispersed signals converging into one decisive reach.</desc>
-  <circle cx="37" cy="219" r="7"/>
-  <circle cx="79" cy="177" r="9"/>
-  <circle cx="121" cy="135" r="12"/>
-  <circle cx="163" cy="93" r="16"/>
-  <circle cx="205" cy="51" r="21"/>
+  <title id="s016-t">VCRM Beacon</title>
+  <desc>A solid disc with a sharp spike running out of its edge: one touch launched with force toward a single target.</desc>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
 </svg>
-</g><text x="246" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · 粒子脉冲 Particle Pulse</text><text x="90.0" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">五点沿 45 度轴几何级数放大：离散触达汇聚成一次命中。</text><rect x="562.667" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
-  <title id="c1-t">VCRM V Spectrum</title>
-  <desc>The V of VCRM: one solid 60 degree arm and four blocks of rising amplitude climbing the other, reading as signal strength rising.</desc>
-  <g fill="#111111">
-    <path d="M38.2 66.5 L60.8 53.5 L139.3 189.5 L116.7 202.5 Z"/>
-    <path d="M139.3 202.5 L116.7 189.5 L132.7 161.8 L155.3 174.8 Z"/>
-    <path d="M161.9 171.3 L132.4 154.3 L148.4 126.6 L177.9 143.6 Z"/>
-    <path d="M184.5 140.2 L148.1 119.2 L164.1 91.4 L200.5 112.4 Z"/>
-    <path d="M207.1 109 L163.8 84 L179.8 56.3 L223.1 81.3 Z"/>
-  </g>
+</g><text x="246" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · 信标 Beacon</text><text x="90.0" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">实心盘切出锐角：一次触达带着动能射向唯一目标</text><rect x="562.667" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c1-t">VCRM Gate</title>
+  <desc>A solid block with an arched tunnel cut through its base: every touch passes through one precise channel.</desc>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 860 256" x="592.667" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
   <title id="l1-t">VCRM</title>
   <g transform="translate(0,76) scale(0.40625)">
-  <g fill="#111111">
-    <path d="M38.2 66.5 L60.8 53.5 L139.3 189.5 L116.7 202.5 Z"/>
-    <path d="M139.3 202.5 L116.7 189.5 L132.7 161.8 L155.3 174.8 Z"/>
-    <path d="M161.9 171.3 L132.4 154.3 L148.4 126.6 L177.9 143.6 Z"/>
-    <path d="M184.5 140.2 L148.1 119.2 L164.1 91.4 L200.5 112.4 Z"/>
-    <path d="M207.1 109 L163.8 84 L179.8 56.3 L223.1 81.3 Z"/>
-  </g>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
   </g>
   <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="592.667" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
-  <title id="s164-t">VCRM V Spectrum</title>
-  <desc>The V of VCRM: one solid 60 degree arm and four blocks of rising amplitude climbing the other, reading as signal strength rising.</desc>
-  <g fill="#111111">
-    <path d="M38.2 66.5 L60.8 53.5 L139.3 189.5 L116.7 202.5 Z"/>
-    <path d="M139.3 202.5 L116.7 189.5 L132.7 161.8 L155.3 174.8 Z"/>
-    <path d="M161.9 171.3 L132.4 154.3 L148.4 126.6 L177.9 143.6 Z"/>
-    <path d="M184.5 140.2 L148.1 119.2 L164.1 91.4 L200.5 112.4 Z"/>
-    <path d="M207.1 109 L163.8 84 L179.8 56.3 L223.1 81.3 Z"/>
-  </g>
+  <title id="s164-t">VCRM Gate</title>
+  <desc>A solid block with an arched tunnel cut through its base: every touch passes through one precise channel.</desc>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
 </svg>
 </g><text x="624.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="682.667" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
-  <title id="s132-t">VCRM V Spectrum</title>
-  <desc>The V of VCRM: one solid 60 degree arm and four blocks of rising amplitude climbing the other, reading as signal strength rising.</desc>
-  <g fill="#111111">
-    <path d="M38.2 66.5 L60.8 53.5 L139.3 189.5 L116.7 202.5 Z"/>
-    <path d="M139.3 202.5 L116.7 189.5 L132.7 161.8 L155.3 174.8 Z"/>
-    <path d="M161.9 171.3 L132.4 154.3 L148.4 126.6 L177.9 143.6 Z"/>
-    <path d="M184.5 140.2 L148.1 119.2 L164.1 91.4 L200.5 112.4 Z"/>
-    <path d="M207.1 109 L163.8 84 L179.8 56.3 L223.1 81.3 Z"/>
-  </g>
+  <title id="s132-t">VCRM Gate</title>
+  <desc>A solid block with an arched tunnel cut through its base: every touch passes through one precise channel.</desc>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
 </svg>
 </g><text x="698.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="740.667" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
-  <title id="s116-t">VCRM V Spectrum</title>
-  <desc>The V of VCRM: one solid 60 degree arm and four blocks of rising amplitude climbing the other, reading as signal strength rising.</desc>
-  <g fill="#111111">
-    <path d="M38.2 66.5 L60.8 53.5 L139.3 189.5 L116.7 202.5 Z"/>
-    <path d="M139.3 202.5 L116.7 189.5 L132.7 161.8 L155.3 174.8 Z"/>
-    <path d="M161.9 171.3 L132.4 154.3 L148.4 126.6 L177.9 143.6 Z"/>
-    <path d="M184.5 140.2 L148.1 119.2 L164.1 91.4 L200.5 112.4 Z"/>
-    <path d="M207.1 109 L163.8 84 L179.8 56.3 L223.1 81.3 Z"/>
-  </g>
+  <title id="s116-t">VCRM Gate</title>
+  <desc>A solid block with an arched tunnel cut through its base: every touch passes through one precise channel.</desc>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
 </svg>
-</g><text x="748.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · V 频谱 V Spectrum</text><text x="592.6666666666667" y="808" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="592.6666666666667" y="842" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">字母 V 一笔实心、另一笔碎成四块递进方块：首字母即信号强度。</text><rect x="1065.33" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
-  <title id="c2-t">VCRM Signal Fold</title>
-  <desc>A bar cut at 45 degrees that turns upward and ends in a free lozenge, reading as a touch that turns once and lands.</desc>
-  <g fill="#111111">
-    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
-    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
-    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
-  </g>
+</g><text x="748.667" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · 闸门 Gate</text><text x="592.6666666666667" y="808" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="592.6666666666667" y="842" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">圆角方块开拱形通道：所有触达穿过同一道精准闸门</text><rect x="1065.33" y="150" width="474.667" height="774" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title id="c2-t">VCRM Dual Loop</title>
+  <desc>Two rings interlocked on a diagonal: sender and receiver locked together at the moment of touch.</desc>
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 860 256" x="1095.33" y="514" width="414.667" height="120" preserveAspectRatio="xMidYMid meet">
   <title id="l2-t">VCRM</title>
   <g transform="translate(0,76) scale(0.40625)">
-  <g fill="#111111">
-    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
-    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
-    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
-  </g>
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
   </g>
   <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
 </svg>
 </g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="1095.33" y="660" width="64" height="64" preserveAspectRatio="xMidYMid meet">
-  <title id="s264-t">VCRM Signal Fold</title>
-  <desc>A bar cut at 45 degrees that turns upward and ends in a free lozenge, reading as a touch that turns once and lands.</desc>
-  <g fill="#111111">
-    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
-    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
-    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
-  </g>
+  <title id="s264-t">VCRM Dual Loop</title>
+  <desc>Two rings interlocked on a diagonal: sender and receiver locked together at the moment of touch.</desc>
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
 </svg>
 </g><text x="1127.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="1185.33" y="692" width="32" height="32" preserveAspectRatio="xMidYMid meet">
-  <title id="s232-t">VCRM Signal Fold</title>
-  <desc>A bar cut at 45 degrees that turns upward and ends in a free lozenge, reading as a touch that turns once and lands.</desc>
-  <g fill="#111111">
-    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
-    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
-    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
-  </g>
+  <title id="s232-t">VCRM Dual Loop</title>
+  <desc>Two rings interlocked on a diagonal: sender and receiver locked together at the moment of touch.</desc>
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
 </svg>
 </g><text x="1201.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t" viewBox="0 0 256 256" x="1243.33" y="708" width="16" height="16" preserveAspectRatio="xMidYMid meet">
-  <title id="s216-t">VCRM Signal Fold</title>
-  <desc>A bar cut at 45 degrees that turns upward and ends in a free lozenge, reading as a touch that turns once and lands.</desc>
-  <g fill="#111111">
-    <path d="M50 171 L120 171 L120 197 L34 197 Z"/>
-    <path d="M110.8 174.8 L186.8 98.8 L205.2 117.2 L129.2 193.2 Z"/>
-    <path d="M222 61 L237 76 L222 91 L207 76 Z"/>
-  </g>
+  <title id="s216-t">VCRM Dual Loop</title>
+  <desc>Two rings interlocked on a diagonal: sender and receiver locked together at the moment of touch.</desc>
+  <path fill="#111111" fill-rule="evenodd" d="M46 155 A55 55 0 1 0 156 155 A55 55 0 1 0 46 155 Z M68 155 A33 33 0 1 0 134 155 A33 33 0 1 0 68 155 Z M100 101 A55 55 0 1 0 210 101 A55 55 0 1 0 100 101 Z M122 101 A33 33 0 1 0 188 101 A33 33 0 1 0 122 101 Z"/>
 </svg>
-</g><text x="1251.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · 信号折线 Signal Fold</text><text x="1095.3333333333335" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">45 度切口的横条转折上扬，尽头一颗菱形：触达转向后落地。</text></svg>
+</g><text x="1251.33" y="744" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="780" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · 双环 Dual Loop</text><text x="1095.3333333333335" y="814" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">双环斜向相扣：发送端与接收端在触达瞬间扣合成闭环</text></svg>

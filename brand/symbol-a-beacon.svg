@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM Beacon</title>
+  <desc>A solid disc with a sharp spike running out of its edge: one touch launched with force toward a single target.</desc>
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
+</svg>

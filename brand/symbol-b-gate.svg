@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM Gate</title>
+  <desc>A solid block with an arched tunnel cut through its base: every touch passes through one precise channel.</desc>
+  <path fill="#111111" d="M32 218 L32 68 Q32 38 62 38 L194 38 Q224 38 224 68 L224 218 L166 218 L166 142 A38 38 0 0 0 90 142 L90 218 Z"/>
+</svg>
