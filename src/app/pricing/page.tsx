@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Topbar } from "@/components/ui";
-import TiltCard from "@/components/motion/TiltCard";
+import { Check } from "lucide-react";
+import { Topbar } from "@/components/shell";
+import { Button, ButtonOutline, Card, Notice, PageBody, Tag } from "@/components/ui/semi";
 
 export default function PricingPage() {
   const router = useRouter();
@@ -41,45 +42,70 @@ export default function PricingPage() {
   return (
     <>
       <Topbar title="套餐定价" sub="月付套餐 · 包含额度 + 成员席位" />
-      <div className="p-4 md:p-6">
-        {err && <div className="text-sm text-danger mb-4">{err}</div>}
-        <div className="grid md:grid-cols-3 gap-5 max-w-4xl">
-          {plans.map((p, i) => {
+      <PageBody>
+        {err && (
+          <div className="mb-4 max-w-4xl">
+            <Notice type="danger" description={err} />
+          </div>
+        )}
+        <div className="grid max-w-4xl gap-5 md:grid-cols-3 [&>*]:min-w-0">
+          {plans.map((p) => {
             const isCurrent = p.code === currentPlan;
             const isFree = p.monthlyFeeFen === 0;
             return (
-              <TiltCard key={p.code} className="reveal" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-                <div className={`card card-interactive p-6 flex flex-col h-full ${isCurrent ? "ring-2 ring-primary" : ""}`}>
-                  <div className="text-lg font-bold mb-1">{p.name}</div>
-                  <div className="mb-4">
-                    <span className="text-3xl font-bold text-primary">¥{p.monthlyFeeYuan}</span>
-                    <span className="text-sm text-ink3">/月</span>
-                  </div>
-                  <ul className="text-sm text-ink2 space-y-2 mb-6 flex-1">
-                    <li>✓ 含 {p.smsIncluded.toLocaleString()} 条短信</li>
-                    <li>✓ 最多 {p.maxUsers} 个成员</li>
-                    <li>✓ 单价 ¥{(p.unitPriceFen / 100).toFixed(3)}/条</li>
-                    <li>✓ 全部功能（触达/视频/画布）</li>
-                  </ul>
-                  {isCurrent ? (
-                    <button className="btn w-full" disabled>当前套餐</button>
-                  ) : isFree ? (
-                    <button className="btn w-full" disabled>注册默认</button>
-                  ) : (
-                    <button className="btn btn-pri w-full" onClick={() => buy(p.code)} disabled={busy}>
-                      {busy ? "下单中…" : "购买/升级"}
-                    </button>
-                  )}
+              <Card
+                key={p.code}
+                className="flex h-full flex-col"
+                style={isCurrent ? { boxShadow: "0 0 0 2px var(--od-accent)" } : undefined}
+              >
+                <div className="mb-1 flex items-center gap-2">
+                  <span className="text-lg font-bold text-foreground">{p.name}</span>
+                  {isCurrent && <Tag size="small" type="light" color="blue">当前套餐</Tag>}
                 </div>
-              </TiltCard>
+                <div className="mb-4">
+                  <span className="text-3xl font-bold text-primary">¥{p.monthlyFeeYuan}</span>
+                  <span className="text-sm text-muted-foreground/70">/月</span>
+                </div>
+                <ul className="mb-6 flex-1 space-y-2 text-sm text-muted-foreground">
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>含 {p.smsIncluded.toLocaleString()} 条短信</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>最多 {p.maxUsers} 个成员</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>单价 ¥{(p.unitPriceFen / 100).toFixed(3)}/条</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    <span>全部功能（触达/视频/画布）</span>
+                  </li>
+                </ul>
+                {isCurrent ? (
+                  <ButtonOutline style={{ width: "100%" }} disabled>
+                    当前套餐
+                  </ButtonOutline>
+                ) : isFree ? (
+                  <ButtonOutline style={{ width: "100%" }} disabled>
+                    注册默认
+                  </ButtonOutline>
+                ) : (
+                  <Button style={{ width: "100%" }} onClick={() => buy(p.code)} loading={busy}>
+                    购买 / 升级
+                  </Button>
+                )}
+              </Card>
             );
           })}
         </div>
-        <div className="text-xs text-ink3 mt-6 max-w-4xl">
+        <div className="mt-6 max-w-4xl text-xs leading-relaxed text-muted-foreground/70">
           套餐购买后立即生效，有效期 30 天。到期自动续费（可在设置中关闭）。
           如需按量充值，请前往「额度充值」页面。
         </div>
-      </div>
+      </PageBody>
     </>
   );
 }

@@ -1,8 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Topbar } from "@/components/ui";
-import TiltCard from "@/components/motion/TiltCard";
+import { Topbar } from "@/components/shell";
+import {
+  Button,
+  Empty,
+  InputNumber,
+  Notice,
+  PageBody,
+  Section,
+  StatCard,
+  Tag,
+} from "@/components/ui/semi";
 
 const PROVIDER_LABEL: Record<string, string> = { mock: "模拟支付（测试）", wechat: "微信支付", alipay: "支付宝" };
 
@@ -47,86 +56,142 @@ export default function RechargePage() {
     }
   };
 
+  const currentProvider = providers.find((p) => p.name === provider);
+
   return (
     <>
       <Topbar title="短信额度充值" sub="按量计费 · 充值即用" />
-      <div className="p-4 md:p-6 max-w-2xl space-y-5 reveal">
-        <TiltCard className="reveal">
-          <div className="card p-6">
-            <div className="font-semibold mb-4">选择充值数量</div>
-            <div className="grid grid-cols-5 gap-2 mb-4">
-              {presets.map((n) => (
-                <button
-                  key={n}
-                  className={`p-3 rounded-lg border text-center transition ${quantity === n ? "border-primary bg-primary/5 text-primary font-semibold" : "border-line hover:border-accent"}`}
-                  onClick={() => setQuantity(n)}
-                >
-                  <div className="text-sm">{n.toLocaleString()}</div>
-                  <div className="text-xs text-ink3">条</div>
-                </button>
-              ))}
+      <PageBody>
+        <div className="mx-auto max-w-2xl space-y-5">
+          {/* 订单概览 */}
+          <div className="grid grid-cols-3 gap-3.5">
+            <StatCard label="充值数量" value={quantity.toLocaleString()} hint="条" tone="info" />
+            <StatCard label="单价" value={`¥${(unitCostFen / 100).toFixed(4)}`} hint="每条" tone="neutral" />
+            <StatCard
+              label="支付渠道"
+              value={currentProvider ? PROVIDER_LABEL[currentProvider.name] ?? currentProvider.name : "—"}
+              hint="本次充值使用"
+              tone="neutral"
+            />
+          </div>
+
+          {/* 充值档位 */}
+          <Section title="选择充值数量" description="点击档位快速选择，也可自定义条数">
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+              {presets.map((n) => {
+                const active = quantity === n;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setQuantity(n)}
+                    className={[
+                      "flex flex-col items-start rounded-xl border px-3 py-3 text-left transition-colors",
+                      active
+                        ? "border-primary bg-info-soft/40"
+                        : "border-border bg-card hover:border-primary/50",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={
+                        active
+                          ? "text-lg font-bold tabular-nums text-primary"
+                          : "text-lg font-bold tabular-nums text-foreground"
+                      }
+                    >
+                      {n.toLocaleString()}
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-muted-foreground">
+                      条 · ¥{((n * unitCostFen) / 100).toFixed(2)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-ink2">自定义数量</span>
-              <input
-                type="number"
-                className="input w-40"
+            <div className="mt-4 flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">自定义数量</span>
+              <InputNumber
                 value={quantity}
                 min={1}
                 max={1000000}
-                onChange={(e) => setQuantity(Math.max(1, Math.floor(Number(e.target.value) || 0)))}
+                onChange={(v) => setQuantity(Math.max(1, Math.floor(Number(Array.isArray(v) ? v[0] : v) || 0)))}
+                style={{ width: 160 }}
               />
-              <span className="text-sm text-ink3">条</span>
+              <span className="text-sm text-muted-foreground">条</span>
             </div>
-          </div>
-        </TiltCard>
+          </Section>
 
-        <TiltCard className="reveal" style={{ "--d": "80ms" } as React.CSSProperties}>
-          <div className="card p-6">
-            <div className="font-semibold mb-4">支付方式</div>
+          {/* 支付方式 */}
+          <Section title="支付方式" description="选择可用的支付渠道">
             {providers.length === 0 ? (
-              <div className="text-sm text-ink3">暂无可用支付渠道（联系管理员开通）</div>
+              <Empty description="暂无可用支付渠道（联系管理员开通）" />
             ) : (
               <div className="space-y-2">
                 {providers.map((p) => {
                   const disabled = !p.configured;
+                  const active = provider === p.name;
                   return (
-                    <label
+                    <button
                       key={p.name}
-                      className={`flex items-center gap-3 p-3 rounded-lg border transition ${disabled ? "border-line opacity-50 cursor-not-allowed" : provider === p.name ? "border-primary bg-primary/5 cursor-pointer" : "border-line hover:border-accent cursor-pointer"}`}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={active}
+                      onClick={() => setProvider(p.name)}
+                      className={[
+                        "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        disabled
+                          ? "cursor-not-allowed border-border opacity-50"
+                          : active
+                            ? "border-primary bg-info-soft/40"
+                            : "border-border bg-card hover:border-primary/50",
+                      ].join(" ")}
                     >
-                      <input type="radio" name="provider" checked={provider === p.name} disabled={disabled} onChange={() => setProvider(p.name)} />
-                      <span className="font-medium">{PROVIDER_LABEL[p.name] ?? p.name}</span>
-                      {disabled && <span className="text-xs text-warn">未配置</span>}
-                    </label>
+                      <span
+                        className={[
+                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+                          active ? "border-primary" : "border-border",
+                        ].join(" ")}
+                      >
+                        {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                      </span>
+                      <span className="flex-1 font-medium text-foreground">
+                        {PROVIDER_LABEL[p.name] ?? p.name}
+                      </span>
+                      {disabled ? (
+                        <Tag size="small" type="light" color="amber">未配置</Tag>
+                      ) : active ? (
+                        <Tag size="small" type="light" color="green">已选择</Tag>
+                      ) : null}
+                    </button>
                   );
                 })}
               </div>
             )}
-          </div>
-        </TiltCard>
+          </Section>
 
-        <TiltCard className="reveal" style={{ "--d": "160ms" } as React.CSSProperties}>
-          <div className="card p-6">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-sm text-ink2">充值数量</span>
-            <span className="font-semibold">{quantity.toLocaleString()} 条</span>
+          {err && <Notice type="danger" title="下单失败" description={err} />}
+
+          {/* 结算 */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4">
+            <div className="text-sm text-muted-foreground">
+              合计 <span className="font-semibold text-foreground">{quantity.toLocaleString()}</span> 条 ·
+              单价 ¥{(unitCostFen / 100).toFixed(4)}/条
+            </div>
+            <div className="text-2xl font-bold tabular-nums text-danger">¥{yuan}</div>
           </div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-sm text-ink2">单价</span>
-            <span className="text-sm">¥{(unitCostFen / 100).toFixed(4)} / 条</span>
-          </div>
-          <div className="flex items-center justify-between pt-3 border-t border-line mt-2">
-            <span className="text-sm text-ink2">应付金额</span>
-            <span className="text-2xl font-bold text-danger">¥{yuan}</span>
-          </div>
-          {err && <div className="text-sm text-danger mt-3">{err}</div>}
-          <button className="btn btn-pri w-full mt-4" onClick={submit} disabled={busy || providers.length === 0}>
+
+          <Button
+            block
+            loading={busy}
+            disabled={busy || providers.length === 0}
+            onClick={submit}
+            style={{ width: "100%" }}
+          >
             {busy ? "下单中…" : "立即充值"}
-          </button>
-          </div>
-        </TiltCard>
-      </div>
+          </Button>
+        </div>
+      </PageBody>
     </>
   );
 }

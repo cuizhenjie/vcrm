@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM</title>
+  <g transform="translate(0,76) scale(0.40625)">
+  <path fill="#111111" d="M42 138 A64 64 0 1 0 170 138 A64 64 0 1 0 42 138 Z"/>
+  <path fill="#111111" d="M163.2 109.3 L202.2 41.8 L134.7 80.8 Z"/>
+  </g>
+  <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
+</svg>

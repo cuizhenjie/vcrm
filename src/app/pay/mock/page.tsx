@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 /**
  * Mock 支付完成页：模拟用户扫码后的「确认支付」。
@@ -37,22 +39,24 @@ function MockPayInner() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="reveal-scale w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/50 bg-white/95 backdrop-blur-xl p-8 text-center shadow-[0_24px_70px_-20px_rgba(10,14,40,0.55)]">
-        <div className="text-xl font-bold mb-2">Mock 收银台</div>
-        <div className="text-sm text-ink3 mb-6">订单号：{out}</div>
-        <div className="text-sm text-ink2 mb-6">应付：¥{amount ? (Number(amount) / 100).toFixed(2) : "—"}</div>
-        <button className="btn btn-pri w-full" onClick={pay} disabled={busy}>
-          {busy ? "处理中…" : "确认支付（模拟）"}
-        </button>
-        {msg && <div className="text-sm text-ink3 mt-4">{msg}</div>}
-      </div>
+      <Card className="reveal-scale w-[min(380px,calc(100vw-2rem))] border-white/50 bg-white/95 p-8 text-center shadow-[0_24px_70px_-20px_rgba(10,14,40,0.55)] backdrop-blur-xl">
+        <CardContent className="px-0">
+          <div className="mb-2 text-xl font-bold">Mock 收银台</div>
+          <div className="mb-6 text-sm text-muted-foreground">订单号：{out}</div>
+          <div className="mb-6 text-sm text-muted-foreground">应付：¥{amount ? (Number(amount) / 100).toFixed(2) : "—"}</div>
+          <Button className="w-full" onClick={pay} disabled={busy}>
+            {busy ? "处理中…" : "确认支付（模拟）"}
+          </Button>
+          {msg && <div className="mt-4 text-sm text-muted-foreground">{msg}</div>}
+        </CardContent>
+      </Card>
     </div>
   );
 }
 
 export default function MockPay() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-ink3">加载中…</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground">加载中…</div>}>
       <MockPayInner />
     </Suspense>
   );

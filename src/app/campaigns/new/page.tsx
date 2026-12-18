@@ -1,17 +1,49 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Topbar } from "@/components/ui";
+import { Topbar } from "@/components/shell";
+import {
+  Button,
+  ButtonOutline,
+  Card,
+  Form,
+  Input,
+  InputNumber,
+  Notice,
+  PageBody,
+  Section,
+  Select,
+  Slider,
+  Switch,
+  Tag,
+  Toast,
+} from "@/components/ui/semi";
+import { Save, X } from "lucide-react";
 
 type Variant = { templateId: string; weight: number };
+type Tpl = { id: string; name: string; reportStatus: string };
+
+const TYPE_OPTIONS: { value: string; label: string }[] = [
+  { value: "text_sms", label: "文本短信" },
+  { value: "video_sms", label: "视频短信" },
+  { value: "flash", label: "闪信" },
+];
 
 export default function NewCampaign() {
   const router = useRouter();
-  const [tpls, setTpls] = useState<any[]>([]);
-  const [facets, setFacets] = useState<{ provinces: string[]; carriers: string[]; total: number }>({ provinces: [], carriers: [], total: 0 });
+  const [tpls, setTpls] = useState<Tpl[]>([]);
+  const [facets, setFacets] = useState<{ provinces: string[]; carriers: string[]; total: number }>({
+    provinces: [],
+    carriers: [],
+    total: 0,
+  });
   const [form, setForm] = useState({ name: "", type: "text_sms", templateId: "" });
   const [abMode, setAbMode] = useState(false);
-  const [variants, setVariants] = useState<Variant[]>([{ templateId: "", weight: 1 }, { templateId: "", weight: 1 }]);
+  const [variants, setVariants] = useState<Variant[]>([
+    { templateId: "", weight: 1 },
+    { templateId: "", weight: 1 },
+  ]);
   const [autoRollout, setAutoRollout] = useState(true);
   const [testRatio, setTestRatio] = useState(20);
   // 分群
@@ -30,22 +62,31 @@ export default function NewCampaign() {
   const [savingPreset, setSavingPreset] = useState(false);
 
   useEffect(() => {
-    fetch("/api/templates").then((r) => r.json()).then((d) => setTpls(d.filter((t: any) => t.reportStatus === "approved")));
-    fetch("/api/customers/facets").then((r) => r.json()).then(setFacets);
-    fetch("/api/segment-presets").then((r) => r.json()).then(setPresets).catch(() => setPresets([]));
+    fetch("/api/templates")
+      .then((r) => r.json())
+      .then((d) => setTpls((d as Tpl[]).filter((t) => t.reportStatus === "approved")));
+    fetch("/api/customers/facets")
+      .then((r) => r.json())
+      .then(setFacets);
+    fetch("/api/segment-presets")
+      .then((r) => r.json())
+      .then(setPresets)
+      .catch(() => setPresets([]));
     // 读取服务端真实避扰时段（客户端读不到 env，避免展示硬编码默认值）
-    fetch("/api/config").then((r) => r.json()).then((d) => {
-      if (d?.quietHours?.label) setQuietLabel(d.quietHours.label);
-    }).catch(() => {});
+    fetch("/api/config")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.quietHours?.label) setQuietLabel(d.quietHours.label);
+      })
+      .catch(() => {});
   }, []);
 
   const savePreset = async () => {
     if (!presetName.trim()) return;
     setSavingPreset(true);
     const r = await fetch("/api/segment-presets", {
-      method: "POST", body: JSON.stringify({
-        name: presetName.trim(), provinces, carriers, onlyIntent,
-      }),
+      method: "POST",
+      body: JSON.stringify({ name: presetName.trim(), provinces, carriers, onlyIntent }),
     }).then((r) => r.json());
     setSavingPreset(false);
     if (r.error) return alert(r.error);
@@ -69,23 +110,32 @@ export default function NewCampaign() {
   useEffect(() => {
     const t = setTimeout(() => {
       fetch("/api/customers/segment", { method: "POST", body: JSON.stringify({ provinces, carriers, onlyIntent }) })
-        .then((r) => r.json()).then((d) => setMatched(d.count));
+        .then((r) => r.json())
+        .then((d) => setMatched(d.count));
     }, 250);
     return () => clearTimeout(t);
   }, [provinces, carriers, onlyIntent]);
 
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const setV = (i: number, patch: Partial<Variant>) => setVariants((vs) => vs.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
+  const setV = (i: number, patch: Partial<Variant>) =>
+    setVariants((vs) => vs.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
 
   const submit = async () => {
     if (!form.name) return alert("请填写任务名称");
-    const payload: any = { name: form.name, type: form.type, segment, scheduledAt: scheduledAt || null, quietHours };
+    const payload: any = {
+      name: form.name,
+      type: form.type,
+      segment,
+      scheduledAt: scheduledAt || null,
+      quietHours,
+    };
     if (abMode) {
       const vs = variants.filter((v) => v.templateId);
       if (vs.length < 2) return alert("A/B 测试至少需要 2 个有效变体");
       payload.variants = vs.map((v, i) => ({ ...v, label: String.fromCharCode(65 + i) }));
-      payload.autoRollout = autoRollout; payload.testRatio = testRatio;
+      payload.autoRollout = autoRollout;
+      payload.testRatio = testRatio;
     } else payload.templateId = form.templateId;
     setBusy(true);
     const c = await fetch("/api/campaigns", { method: "POST", body: JSON.stringify(payload) }).then((r) => r.json());
@@ -94,131 +144,252 @@ export default function NewCampaign() {
     router.push(`/campaigns/${c.id}`);
   };
 
+  const tplOptions = tpls.map((t) => (
+    <Select.Option key={t.id} value={t.id}>
+      {t.name}
+    </Select.Option>
+  ));
+
   return (
     <>
       <Topbar title="新建触达任务" sub="营销触达" />
-      <div className="p-4 md:p-6 max-w-2xl space-y-5 reveal">
-        <div className="card p-6 space-y-4">
-          <div><label className="text-sm text-ink2 block mb-1.5"><span className="text-danger">*</span> 任务名称</label>
-            <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="命名任务方便区分" /></div>
-          <div><label className="text-sm text-ink2 block mb-1.5">触达类型</label>
-            <div className="flex border border-line rounded-lg overflow-hidden w-fit">
-              {[["text_sms", "文本短信"], ["video_sms", "视频短信"], ["flash", "闪信"]].map(([v, l]) => (
-                <button key={v} onClick={() => setForm({ ...form, type: v })}
-                  className={`px-4 py-2 text-sm border-r border-line last:border-0 ${form.type === v ? "bg-primary text-white" : "text-ink2"}`}>{l}</button>
-              ))}
-            </div></div>
-        </div>
-
-        {/* 客户分群 */}
-        <div className="card p-6 space-y-3">
-          <div className="font-semibold">客户分群 <span className="text-xs text-ink3 font-normal">不选则默认全部非黑名单客户</span></div>
-          {facets.provinces.length > 0 && (
-            <div><div className="text-sm text-ink2 mb-1.5">归属地</div>
-              <div className="flex flex-wrap gap-2">
-                {facets.provinces.map((p) => (
-                  <button key={p} onClick={() => toggle(provinces, setProvinces, p)}
-                    className={`px-3 py-1 rounded-full text-sm border ${provinces.includes(p) ? "bg-primary text-white border-primary" : "border-line text-ink2"}`}>{p}</button>
-                ))}
-              </div></div>
-          )}
-          {facets.carriers.length > 0 && (
-            <div><div className="text-sm text-ink2 mb-1.5">运营商</div>
-              <div className="flex flex-wrap gap-2">
-                {facets.carriers.map((c) => (
-                  <button key={c} onClick={() => toggle(carriers, setCarriers, c)}
-                    className={`px-3 py-1 rounded-full text-sm border ${carriers.includes(c) ? "bg-primary text-white border-primary" : "border-line text-ink2"}`}>{c}</button>
-                ))}
-              </div></div>
-          )}
-          <label className="flex items-center gap-2 text-sm text-ink2 cursor-pointer">
-            <input type="checkbox" checked={onlyIntent} onChange={(e) => setOnlyIntent(e.target.checked)} />
-            只发历史「有意向」客户（高价值复投）
-          </label>
-          <div className="text-sm bg-violet-50 text-primary rounded-lg px-3 py-2">
-            匹配客户：<b>{matched ?? "…"}</b> 人 / 全部 {facets.total} 人
-          </div>
-          {/* P2-9: 分群预设保存/加载 */}
-          <div className="border-t border-line/60 pt-3 mt-1 space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <input className="input !w-auto flex-1 min-w-[180px]" placeholder="命名当前分群（如：高价值江浙沪）"
-                     value={presetName} onChange={(e) => setPresetName(e.target.value)} />
-              <button className="btn" onClick={savePreset} disabled={!presetName.trim() || savingPreset}>
-                {savingPreset ? "保存中…" : "💾 保存当前分群"}
-              </button>
-            </div>
-            {presets.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap text-xs">
-                <span className="text-ink3">已保存预设：</span>
-                {presets.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 bg-blue-50 rounded-full pl-3 pr-1 py-0.5">
-                    <button onClick={() => loadPreset(p)} className="text-accent hover:underline" title={`匹配 ${p.matchCount} 人`}>
-                      {p.name} <span className="text-ink3">({p.matchCount})</span>
-                    </button>
-                    <button onClick={() => deletePreset(p.id)} className="text-ink3 hover:text-danger px-1" title="删除">×</button>
-                  </div>
-                ))}
+      <PageBody>
+        <div className="max-w-3xl space-y-5">
+          {/* 基础信息 */}
+          <Section title="基础信息" description="给任务起个能一眼认出的名字">
+            <div className="space-y-4">
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-muted-foreground">
+                  <span className="text-danger">*</span> 任务名称
+                </div>
+                <Input
+                  value={form.name}
+                  onChange={(v) => setForm({ ...form, name: String(v) })}
+                  placeholder="命名任务方便区分"
+                  aria-label="任务名称"
+                />
               </div>
-            )}
-          </div>
-        </div>
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-muted-foreground">触达类型</div>
+                <div className="flex flex-wrap gap-2">
+                  {TYPE_OPTIONS.map((o) => (
+                    <Button
+                      key={o.value}
+                      type="tertiary"
+                      theme={form.type === o.value ? "solid" : "light"}
+                      onClick={() => setForm({ ...form, type: o.value })}
+                    >
+                      {o.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Section>
 
-        {/* A/B */}
-        <div className="card p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setAbMode(!abMode)} className={`w-10 h-6 rounded-full relative transition ${abMode ? "bg-primary" : "bg-gray-300"}`}>
-              <span className={`absolute w-4 h-4 rounded-full bg-white top-1 transition-all ${abMode ? "left-5" : "left-1"}`} /></button>
-            <div><div className="text-sm font-medium">A/B 测试</div><div className="text-xs text-ink3">多文案按权重分流，按点击率选赢家</div></div>
-          </div>
-          {!abMode ? (
-            <select className="input" value={form.templateId} onChange={(e) => setForm({ ...form, templateId: e.target.value })}>
-              <option value="">选择短信模板（已报备通过）</option>
-              {tpls.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          ) : (
-            <div className="space-y-2.5">
-              {variants.map((v, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center shrink-0">{String.fromCharCode(65 + i)}</span>
-                  <select className="input flex-1" value={v.templateId} onChange={(e) => setV(i, { templateId: e.target.value })}>
-                    <option value="">选择文案变体</option>
-                    {tpls.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  </select>
-                  <span className="text-xs text-ink3">权重</span>
-                  <input type="number" min={1} className="input !w-16" value={v.weight} onChange={(e) => setV(i, { weight: Number(e.target.value) })} />
+          {/* 客户分群 */}
+          <Section title="客户分群" description="不选则默认全部非黑名单客户">
+            <div className="space-y-4">
+              {facets.provinces.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">归属地</div>
+                  <div className="flex flex-wrap gap-2">
+                    {facets.provinces.map((p) => (
+                      <Button
+                        key={p}
+                        type="tertiary"
+                        theme={provinces.includes(p) ? "solid" : "light"}
+                        onClick={() => toggle(provinces, setProvinces, p)}
+                      >
+                        {p}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-              ))}
-              <div className="pt-3 border-t border-line/60 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <button onClick={() => setAutoRollout(!autoRollout)} className={`w-10 h-6 rounded-full relative transition ${autoRollout ? "bg-primary" : "bg-gray-300"}`}>
-                    <span className={`absolute w-4 h-4 rounded-full bg-white top-1 transition-all ${autoRollout ? "left-5" : "left-1"}`} /></button>
-                  <div><div className="text-sm font-medium">自动放量</div><div className="text-xs text-ink3">小流量测出赢家后，剩余名单自动全投赢家</div></div>
+              )}
+              {facets.carriers.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">运营商</div>
+                  <div className="flex flex-wrap gap-2">
+                    {facets.carriers.map((c) => (
+                      <Button
+                        key={c}
+                        type="tertiary"
+                        theme={carriers.includes(c) ? "solid" : "light"}
+                        onClick={() => toggle(carriers, setCarriers, c)}
+                      >
+                        {c}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-                {autoRollout && (
-                  <div className="flex items-center gap-2 text-sm"><span className="text-ink2">测试流量占比</span>
-                    <input type="range" min={10} max={50} step={5} value={testRatio} onChange={(e) => setTestRatio(Number(e.target.value))} className="flex-1 max-w-[200px]" />
-                    <span className="font-medium text-primary w-10">{testRatio}%</span></div>
+              )}
+
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input type="checkbox" checked={onlyIntent} onChange={(e) => setOnlyIntent(e.target.checked)} />
+                只发历史「有意向」客户（高价值复投）
+              </label>
+
+              <Notice
+                type="info"
+                description={
+                  <span>
+                    匹配客户：<b className="font-semibold">{matched ?? "…"}</b> 人 / 全部 {facets.total} 人
+                  </span>
+                }
+              />
+
+              {/* 分群预设保存/加载 */}
+              <div className="space-y-2 border-t border-border-soft pt-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    style={{ width: "auto", flex: 1, minWidth: 180 }}
+                    placeholder="命名当前分群（如：高价值江浙沪）"
+                    value={presetName}
+                    onChange={setPresetName}
+                    aria-label="预设名称"
+                  />
+                  <ButtonOutline onClick={savePreset} disabled={!presetName.trim() || savingPreset} icon={<Save className="h-4 w-4" />}>
+                    {savingPreset ? "保存中…" : "保存当前分群"}
+                  </ButtonOutline>
+                </div>
+                {presets.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground">已保存预设：</span>
+                    {presets.map((p) => (
+                      <Tag key={p.id} size="small" type="light" color="blue">
+                        <button onClick={() => loadPreset(p)} title={`匹配 ${p.matchCount} 人`}>
+                          {p.name} ({p.matchCount})
+                        </button>
+                        <button
+                          onClick={() => deletePreset(p.id)}
+                          className="ml-1 opacity-60 transition-opacity hover:opacity-100"
+                          title="删除"
+                          aria-label="删除预设"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Tag>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
-          )}
-        </div>
+          </Section>
 
-        {/* 定时 + 避扰 */}
-        <div className="card p-6 space-y-3">
-          <div className="font-semibold">发送时间</div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <input type="datetime-local" className="input !w-auto" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
-            <span className="text-xs text-ink3">留空＝创建后手动发送；填未来时间＝到点自动发送</span>
+          {/* 文案 / A-B */}
+          <Section
+            title="文案与 A/B 测试"
+            description="多文案按权重分流，按点击率选赢家"
+            extra={
+              <label className="flex items-center gap-2 text-xs text-foreground">
+                <input type="checkbox" checked={abMode} onChange={(e) => setAbMode(e.target.checked)} />
+                开启 A/B
+              </label>
+            }
+          >
+            {!abMode ? (
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-muted-foreground">短信模板</div>
+                <Select
+                  value={form.templateId}
+                  onChange={(v) => setForm({ ...form, templateId: String(v) })}
+                  style={{ width: "100%" }}
+                  placeholder="选择短信模板（已报备通过）"
+                  aria-label="选择短信模板"
+                  showClear
+                >
+                  {tplOptions}
+                </Select>
+                {tpls.length === 0 && (
+                  <div className="mt-2 text-xs text-warn">
+                    暂无已报备通过的模板，请先到「短信模板」完成报备。
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {variants.map((v, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-info-soft text-sm font-bold text-primary">
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    <Select
+                      value={v.templateId}
+                      onChange={(val) => setV(i, { templateId: String(val) })}
+                      style={{ flex: 1 }}
+                      placeholder="选择文案变体"
+                      aria-label={`变体 ${String.fromCharCode(65 + i)}`}
+                      showClear
+                    >
+                      {tplOptions}
+                    </Select>
+                    <span className="text-xs text-muted-foreground">权重</span>
+                    <InputNumber
+                      value={v.weight}
+                      onChange={(val) => setV(i, { weight: Number(val) || 1 })}
+                      min={1}
+                      style={{ width: 72 }}
+                      aria-label={`变体 ${String.fromCharCode(65 + i)} 权重`}
+                    />
+                  </div>
+                ))}
+
+                <div className="space-y-3 border-t border-border-soft pt-3">
+                  <label className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" checked={autoRollout} onChange={(e) => setAutoRollout(e.target.checked)} className="mt-0.5" />
+                    <span>
+                      <span className="font-medium">自动放量</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        小流量测出赢家后，剩余名单自动全投赢家
+                      </span>
+                    </span>
+                  </label>
+                  {autoRollout && (
+                    <div className="flex items-center gap-3">
+                      <span className="whitespace-nowrap text-xs text-muted-foreground">测试流量占比</span>
+                      <Slider
+                        value={testRatio}
+                        onChange={(val: any) => setTestRatio(Array.isArray(val) ? val[0] : Number(val))}
+                        min={10}
+                        max={50}
+                        step={5}
+                        style={{ flex: 1, maxWidth: 240 }}
+                        aria-label="测试流量占比"
+                      />
+                      <span className="w-10 font-medium tabular-nums text-primary">{testRatio}%</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </Section>
+
+          {/* 定时 + 避扰 */}
+          <Section title="发送时间" description="留空＝创建后手动发送；填未来时间＝到点自动发送">
+            <div className="space-y-3">
+              <Input
+                type="datetime-local"
+                style={{ width: "auto" }}
+                value={scheduledAt}
+                onChange={setScheduledAt}
+                aria-label="定时发送时间"
+              />
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input type="checkbox" checked={quietHours} onChange={(e) => setQuietHours(e.target.checked)} />
+                避扰时段（{quietLabel} 不发送，顺延次日，防投诉封号）
+              </label>
+            </div>
+          </Section>
+
+          <div className="flex items-center gap-3">
+            <Button loading={busy} onClick={submit}>
+              {busy ? "创建中…" : "创建任务"}
+            </Button>
+            <span className="text-xs text-muted-foreground">创建后可到任务详情页启动发送</span>
           </div>
-          <label className="flex items-center gap-2 text-sm text-ink2 cursor-pointer">
-            <input type="checkbox" checked={quietHours} onChange={(e) => setQuietHours(e.target.checked)} />
-            避扰时段（{quietLabel} 不发送，顺延次日，防投诉封号）
-          </label>
         </div>
-
-        <button className="btn btn-pri" onClick={submit} disabled={busy}>{busy ? "创建中…" : "创建任务"}</button>
-      </div>
+      </PageBody>
     </>
   );
 }

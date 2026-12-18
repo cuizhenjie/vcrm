@@ -1,10 +1,35 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Topbar, Tag } from "@/components/ui";
+import { useEffect, useMemo, useState } from "react";
+import { Topbar } from "@/components/shell";
+import {
+  DataTable,
+  PageBody,
+  Section,
+  Select,
+  StatusTag,
+  Tabs,
+  Tag,
+} from "@/components/ui/semi";
 
-const MATCH_LABEL: Record<string, string> = { positive: "有意向", negative: "无意向", default: "未表态" };
-const MATCH_TAG: Record<string, string> = { positive: "bg-green-50 text-ok", negative: "bg-red-50 text-danger", default: "bg-gray-100 text-gray-500" };
+/* 意图匹配 → 语义标签键（StatusTag 负责语义色） */
+const MATCH_TAG_KEY: Record<string, string> = { positive: "有意向", negative: "无意向", default: "未表态" };
+const MATCH_OPTIONS: { value: string; label: string }[] = [
+  { value: "positive", label: "有意向" },
+  { value: "negative", label: "无意向" },
+  { value: "default", label: "未表态" },
+];
+/* 送达状态 → 中文文案（与旧版 Tag 文案保持一致） */
+const DELIVERY_LABEL: Record<string, string> = {
+  delivered: "已送达",
+  undelivered: "未送达",
+  sent: "已发送",
+  failed: "失败",
+  pending: "待处理",
+};
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("zh-CN") : "—");
+
+/* Select 不接受空字符串 value，用哨兵值表示「全部」 */
+const NONE = "__none__";
 
 export default function ReportsPage() {
   const [tab, setTab] = useState<"delivery" | "mo">("delivery");
@@ -31,71 +56,134 @@ export default function ReportsPage() {
     else loadMo();
   }, [tab, moFilter]);
 
+  const deliveryColumns = useMemo(
+    () => [
+      {
+        title: "时间",
+        dataIndex: "reportedAt",
+        width: 180,
+        render: (v: string) => <span className="text-xs text-muted-foreground">{fmt(v)}</span>,
+      },
+      {
+        title: "手机号",
+        dataIndex: "recipient",
+        width: 150,
+        render: (_: unknown, row: any) => (
+          <span className="font-mono text-xs">{row.recipient?.mobile ?? "—"}</span>
+        ),
+      },
+      {
+        title: "状态",
+        dataIndex: "status",
+        width: 120,
+        render: (s: string) => <StatusTag status={s} label={DELIVERY_LABEL[s] ?? s} />,
+      },
+    ],
+    [],
+  );
+
+  const moColumns = useMemo(
+    () => [
+      {
+        title: "时间",
+        dataIndex: "receivedAt",
+        width: 180,
+        render: (v: string) => <span className="text-xs text-muted-foreground">{fmt(v)}</span>,
+      },
+      {
+        title: "手机号",
+        dataIndex: "mobile",
+        width: 150,
+        render: (v: string) => <span className="font-mono text-xs">{v}</span>,
+      },
+      {
+        title: "回复内容",
+        dataIndex: "content",
+        ellipsis: true,
+      },
+      {
+        title: "意图",
+        dataIndex: "matchedAttr",
+        width: 120,
+        render: (v: string) => (
+          <StatusTag status={MATCH_TAG_KEY[v] ?? v ?? ""} label={MATCH_TAG_KEY[v] ?? v ?? ""} />
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
     <>
       <Topbar title="消息回执" sub="送达状态报告 · 上行回复查看" />
-      <div className="p-4 md:p-6 space-y-4 reveal">
-        <div className="flex gap-2">
-          <button
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${tab === "delivery" ? "bg-primary text-white" : "bg-white border border-line text-ink2 hover:border-accent"}`}
-            onClick={() => setTab("delivery")}
-          >送达回执（{delivery.length}）</button>
-          <button
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${tab === "mo" ? "bg-primary text-white" : "bg-white border border-line text-ink2 hover:border-accent"}`}
-            onClick={() => setTab("mo")}
-          >上行回复（{mo.length}）</button>
-        </div>
+      <PageBody>
+        <Tabs
+          type="button"
+          activeKey={tab}
+          onChange={(k) => setTab(k as "delivery" | "mo")}
+          tabList={[
+            { itemKey: "delivery", tab: `送达回执（${delivery.length}）` },
+            { itemKey: "mo", tab: `上行回复（${mo.length}）` },
+          ]}
+        >
+          {/* ---------------- 送达回执 ---------------- */}
+          <Tabs.TabPane itemKey="delivery">
+            <Section
+              title="送达回执"
+              description="通道回调上报的送达状态"
+              noBodyPadding
+              extra={<Tag size="small" type="light" color="grey">{delivery.length} 条</Tag>}
+            >
+              <DataTable
+                columns={deliveryColumns}
+                dataSource={delivery}
+                rowKey="id"
+                loading={loading}
+                pagination={false}
+                scroll={{ x: 640 }}
+                emptyText="暂无送达回执（需配置通道回调）"
+              />
+            </Section>
+          </Tabs.TabPane>
 
-        {tab === "mo" && (
-          <select className="input w-40" value={moFilter} onChange={(e) => setMoFilter(e.target.value)}>
-            <option value="">全部意图</option>
-            <option value="positive">有意向</option>
-            <option value="negative">无意向</option>
-            <option value="default">未表态</option>
-          </select>
-        )}
+          {/* ---------------- 上行回复 ---------------- */}
+          <Tabs.TabPane itemKey="mo">
+            <div className="space-y-4">
+              <Section
+                title="意图筛选"
+                description="按上行回复命中的意图过滤"
+                extra={<Tag size="small" type="light" color="grey">{mo.length} 条</Tag>}
+              >
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Select
+                    value={moFilter || NONE}
+                    onChange={(v) => setMoFilter(v === NONE ? "" : String(v))}
+                    style={{ width: 160 }}
+                    aria-label="意图筛选"
+                  >
+                    <Select.Option value={NONE}>全部意图</Select.Option>
+                    {MATCH_OPTIONS.map((o) => (
+                      <Select.Option key={o.value} value={o.value}>{o.label}</Select.Option>
+                    ))}
+                  </Select>
+                </div>
+              </Section>
 
-        <div className="card overflow-hidden">
-          <div className="overflow-x-auto"><table className="w-full">
-            {tab === "delivery" ? (
-              <>
-                <thead><tr><th className="th">时间</th><th className="th">手机号</th><th className="th">状态</th></tr></thead>
-                <tbody>
-                  {loading ? (
-                    <tr><td className="td text-ink3" colSpan={3}>加载中…</td></tr>
-                  ) : delivery.length === 0 ? (
-                    <tr><td className="td text-ink3" colSpan={3}>暂无送达回执（需配置通道回调）</td></tr>
-                  ) : delivery.map((r) => (
-                    <tr key={r.id}>
-                      <td className="td text-ink3">{fmt(r.reportedAt)}</td>
-                      <td className="td font-mono">{r.recipient?.mobile ?? "—"}</td>
-                      <td className="td"><Tag s={r.status} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </>
-            ) : (
-              <>
-                <thead><tr><th className="th">时间</th><th className="th">手机号</th><th className="th">回复内容</th><th className="th">意图</th></tr></thead>
-                <tbody>
-                  {loading ? (
-                    <tr><td className="td text-ink3" colSpan={4}>加载中…</td></tr>
-                  ) : mo.length === 0 ? (
-                    <tr><td className="td text-ink3" colSpan={4}>暂无上行回复（需配置通道回调）</td></tr>
-                  ) : mo.map((m) => (
-                    <tr key={m.id}>
-                      <td className="td text-ink3">{fmt(m.receivedAt)}</td>
-                      <td className="td font-mono">{m.mobile}</td>
-                      <td className="td max-w-md truncate">{m.content}</td>
-                      <td className="td"><span className={`tag ${MATCH_TAG[m.matchedAttr] ?? MATCH_TAG.default}`}>{MATCH_LABEL[m.matchedAttr] ?? m.matchedAttr}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </>
-            )}
-          </table></div>
-        </div>
-      </div>
+              <Section title="上行回复" description="客户主动回复的短信内容与命中意图" noBodyPadding>
+                <DataTable
+                  columns={moColumns}
+                  dataSource={mo}
+                  rowKey="id"
+                  loading={loading}
+                  pagination={false}
+                  scroll={{ x: 760 }}
+                  emptyText="暂无上行回复（需配置通道回调）"
+                />
+              </Section>
+            </div>
+          </Tabs.TabPane>
+        </Tabs>
+      </PageBody>
     </>
   );
 }

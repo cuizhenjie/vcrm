@@ -2,63 +2,147 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
-body { background: #f4f5f9; color: #1a1d2b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+/* ==========================================================================
+   设计基座：OpenDesign「Shadcn design system」token 契约 × GitHub Primer 色板
+   - OpenDesign 契约层（--od-*，hex）：56 个语义 token，组件之外的自定义样式引用
+   - shadcn 语义层（--xxx，RGB 三元组）：Tailwind + Radix 组件消费
+   语义映射：od-bg→background / od-fg→foreground / od-accent→primary
+             od-muted→muted / od-border→border / od-success→success
+   ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: light;
+    /* ---------- OpenDesign 契约层 ---------- */
+    --od-bg: #ffffff;
+    --od-surface: #ffffff;
+    --od-surface-warm: #f6f8fa;
+    --od-fg: #1f2328;
+    --od-fg-2: #59636e;
+    --od-muted: #656d76;
+    --od-meta: #8b949e;
+    --od-border: #d1d9e0;
+    --od-border-soft: #e4e8ed;
+    --od-accent: #0969da;
+    --od-accent-on: #ffffff;
+    --od-accent-hover: #0550ae;
+    --od-accent-active: #04407d;
+    --od-success: #1a7f37;
+    --od-warn: #9a6700;
+    --od-danger: #cf222e;
 
-/* ============ 动效优化基线：全部走 transform/opacity 合成层 ============ */
-@layer components {
-  .btn {
-    @apply inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-sm font-medium border border-line bg-white text-ink2 cursor-pointer transition-[transform,border-color,box-shadow,background-color] duration-200 hover:border-gray-300;
-    transform: translateZ(0); /* 提升合成层，避免 hover 抖动 */
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn-pri {
-    @apply bg-primary border-primary text-white hover:bg-indigo-600 hover:border-indigo-600;
-    box-shadow: 0 1px 2px rgba(91, 91, 214, 0.25), 0 4px 14px -4px rgba(91, 91, 214, 0.35);
-  }
-  .btn-pri:hover { box-shadow: 0 2px 4px rgba(91, 91, 214, 0.3), 0 8px 22px -6px rgba(91, 91, 214, 0.45); }
-  .card {
-    @apply bg-white/90 border border-line rounded-xl backdrop-blur-sm;
-    transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 0.28s, border-color 0.28s;
-  }
-  .card-interactive:hover {
-    transform: translateY(-3px);
-    border-color: rgba(91, 91, 214, 0.35);
-    box-shadow: 0 10px 32px -12px rgba(26, 29, 43, 0.16), 0 2px 8px -2px rgba(91, 91, 214, 0.12);
-  }
-  .tag { @apply inline-flex items-center h-[22px] px-2 rounded text-xs font-medium; }
-  .input {
-    @apply w-full h-9 px-3 rounded-lg border border-line text-sm bg-white/90 outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary;
-  }
-  .input:focus { box-shadow: 0 0 0 3px rgba(91, 91, 214, 0.14); }
-  .th { @apply text-left px-3.5 py-3 text-ink2 font-medium bg-gray-50/80 border-b border-line whitespace-nowrap text-sm; }
-  .td { @apply px-3.5 py-3 border-b border-line/60 whitespace-nowrap text-sm; }
+    --od-font-display: "Geist", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --od-font-body: "Geist", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --od-font-mono: "Fira Code", "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  /* 表格行 hover 微交互（合成层动画，不重排） */
-  .row-hover { transition: background-color 0.15s; }
-  .row-hover:hover { background-color: rgba(91, 91, 214, 0.035); }
+    --od-text-xs: 12px;  --od-text-sm: 14px;  --od-text-base: 16px;
+    --od-text-lg: 20px;  --od-text-xl: 24px;  --od-text-2xl: 32px;  --od-text-3xl: 40px;  --od-text-4xl: 48px;
+    --od-leading-body: 1.5; --od-leading-tight: 1.2; --od-tracking-display: -0.02em;
+
+    --od-space-1: 4px; --od-space-2: 8px; --od-space-3: 12px; --od-space-4: 16px;
+    --od-space-5: 20px; --od-space-6: 24px; --od-space-8: 32px; --od-space-12: 48px;
+    --od-section-y-desktop: 96px; --od-section-y-tablet: 64px; --od-section-y-phone: 48px;
+
+    --od-radius-sm: 6px; --od-radius-md: 8px; --od-radius-lg: 12px; --od-radius-pill: 9999px;
+
+    --od-elev-flat: none;
+    --od-elev-ring: 0 0 0 1px var(--od-border);
+    --od-elev-raised: 0 1px 2px 0 rgba(31, 35, 40, 0.08), 0 1px 3px 0 rgba(31, 35, 40, 0.12);
+    --od-focus-ring: 0 0 0 2px var(--od-bg), 0 0 0 4px var(--od-accent);
+
+    --od-motion-fast: 150ms; --od-motion-base: 200ms; --od-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    --od-container-max: 1280px;
+    --od-container-gutter-desktop: 24px; --od-container-gutter-tablet: 16px; --od-container-gutter-phone: 16px;
+
+    /* ---------- shadcn 语义层（RGB 三元组，Tailwind alpha 友好） ---------- */
+    --background: 255 255 255;
+    --foreground: 31 35 40;
+    --card: 255 255 255;
+    --card-foreground: 31 35 40;
+    --popover: 255 255 255;
+    --popover-foreground: 31 35 40;
+    --primary: 9 105 218;
+    --primary-foreground: 255 255 255;
+    --secondary: 246 248 250;
+    --secondary-foreground: 31 35 40;
+    --muted: 246 248 250;
+    --muted-foreground: 89 99 110;
+    --accent: 246 248 250;
+    --accent-foreground: 31 35 40;
+    --destructive: 207 34 46;
+    --destructive-foreground: 255 255 255;
+    --border: 209 217 224;
+    --input: 209 217 224;
+    --ring: 9 105 218;
+    --chart-1: 9 105 218;
+    --chart-2: 26 127 55;
+    --chart-3: 154 103 0;
+    --chart-4: 207 34 46;
+    --chart-5: 86 96 106;
+
+    --sidebar: 246 248 250;
+    --sidebar-foreground: 31 35 40;
+    --sidebar-primary: 9 105 218;
+    --sidebar-primary-foreground: 255 255 255;
+    --sidebar-accent: 228 232 237;
+    --sidebar-accent-foreground: 31 35 40;
+    --sidebar-border: 209 217 224;
+    --sidebar-ring: 9 105 218;
+
+    /* ---------- 业务别名（承接旧类名，统一指向新 token） ---------- */
+    --page: 246 248 250;
+    --surface-warm: 246 248 250;
+    --surface-hover: 228 232 237;
+    --surface-active: 221 244 255;
+    --meta: 139 148 158;
+    --success: 26 127 55;
+    --success-soft: 218 251 225;
+    --warn: 154 103 0;
+    --warn-soft: 255 248 197;
+    --danger: 207 34 46;
+    --danger-soft: 255 235 233;
+    --info: 9 105 218;
+    --info-soft: 221 244 255;
+    --radius: 0.5rem;
+
+    /* shadcn/ui Sidebar 布局尺寸 */
+    --sidebar-width: 15rem;
+    --sidebar-width-icon: 3.5rem;
+    --sidebar-width-mobile: 17rem;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-page text-foreground antialiased;
+    font-family: var(--od-font-body);
+  }
+  html {
+    font-family: var(--od-font-body);
+  }
 }
 
+/* ============ 动效基线：全部走 transform/opacity 合成层 ============ */
 /* ============ 3D 倾斜卡片（配合 motion/TiltCard 组件） ============ */
 .tilt-card {
   --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
   transform-style: preserve-3d;
-  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 0.35s;
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.35s;
   position: relative;
-  border-radius: 0.75rem;
+  border-radius: 12px;
   will-change: transform;
 }
 .tilt-card:hover {
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--tscale, 1.015));
-  box-shadow: 0 18px 44px -16px rgba(26, 29, 43, 0.22), 0 4px 12px -4px rgba(91, 91, 214, 0.15);
+  box-shadow: 0 18px 44px -16px rgba(31, 35, 40, 0.24), 0 4px 12px -4px rgba(9, 105, 218, 0.14);
 }
-/* 指针位置光泽（--mx/--my 由组件驱动） */
 .tilt-card::after {
   content: "";
   position: absolute; inset: 0;
   border-radius: inherit;
-  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(91, 91, 214, 0.09), transparent 65%);
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(9, 105, 218, 0.07), transparent 65%);
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -74,16 +158,14 @@ body { background: #f4f5f9; color: #1a1d2b; font-family: -apple-system, BlinkMac
 @keyframes floatY   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes shimmer  { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 
-.reveal { animation: fadeUp 0.55s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: var(--d, 0ms); }
-.reveal-scale { animation: scaleIn 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: var(--d, 0ms); }
-.reveal-slide { animation: slideL 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+.reveal { animation: fadeUp 0.55s cubic-bezier(0.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.reveal-scale { animation: scaleIn 0.5s cubic-bezier(0.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.reveal-slide { animation: slideL 0.5s cubic-bezier(0.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.page-enter { animation: fadeUp 0.38s cubic-bezier(0.2, 0, 0, 1) both; }
 
-/* 页面级转场（app/template.tsx 每次导航重挂载触发） */
-.page-enter { animation: fadeUp 0.38s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
-
-/* 数字统计卡渐变文字 */
+/* 数字统计卡：Primer 蓝渐变 */
 .stat-num {
-  background: linear-gradient(120deg, #5b5bd6 20%, #2d7ff9 55%, #5b5bd6 90%);
+  background: linear-gradient(120deg, #0969da 20%, #2188ff 55%, #0969da 90%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -91,23 +173,17 @@ body { background: #f4f5f9; color: #1a1d2b; font-family: -apple-system, BlinkMac
   animation: shimmer 6s linear infinite;
 }
 
-/* ============ 响应式细节 ============ */
-@media (max-width: 767px) {
-  .th, .td { padding-left: 0.75rem; padding-right: 0.75rem; }
-}
-
-/* 滚动条美化（桌面） */
+/* 滚动条（Primer 灰阶） */
 @media (min-width: 768px) {
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: #cdd1de; border-radius: 6px; border: 2px solid #f4f5f9; }
-  ::-webkit-scrollbar-thumb:hover { background: #b4b9cb; }
+  ::-webkit-scrollbar-thumb { background: #d1d9e0; border-radius: 6px; border: 2px solid #f6f8fa; }
+  ::-webkit-scrollbar-thumb:hover { background: #afb8c1; }
   ::-webkit-scrollbar-track { background: transparent; }
 }
 
 /* 键盘可达性：统一 focus ring */
-:focus-visible { outline: 2px solid #5b5bd6; outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--od-accent); outline-offset: 2px; border-radius: 4px; }
 
-/* ============ 无障碍：偏好减弱动效时全面降级 ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

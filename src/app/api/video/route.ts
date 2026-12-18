@@ -3,11 +3,22 @@ import { db } from "@/lib/db";
 import { getCurrentSession } from "@/lib/session";
 import { requireRole, requireActiveTenant } from "@/lib/rbac";
 import { createVideoTask, listVideoTasks, isArkConfigured } from "@/lib/ark-video";
+import { createHappyWanTask, queryHappyWanTask, isHappyWanConfigured, detectHappyWanChannel, happyWanChannelLabel } from "@/lib/happywan";
 import { videoCostCredits, reserveVideoCredit, refundVideoCredit } from "@/lib/video-billing";
 import { InsufficientCreditsError } from "@/lib/billing";
 import { smsUnitCostFen } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
+/** 判断任务是否走 HappyWan 通道（paramsJson.provider === "happywan"）。 */
+function isHappyWanTask(task: { paramsJson?: string | null }): boolean {
+  if (!task.paramsJson) return false;
+  try {
+    return JSON.parse(task.paramsJson)?.provider === "happywan";
+  } catch {
+    return false;
+  }
+}
+
 
 /** GET /api/video — 列出租户的视频生成任务
  *  ?sync=1 时额外拉取方舟远端列表，将本地非终态任务按方舟最新状态回补（旁路任务对账）。
@@ -22,17 +33,36 @@ export async function GET(req: NextRequest) {
     take: 50,
   });
 
-  // 可选：与方舟远端对账（仅当显式请求 + 方舟已配置 + 存在非终态任务时）
+  // 可选：与远端对账（仅当显式请求 + 对应 provider 已配置 + 存在非终态任务时）
   const wantSync = req.nextUrl.searchParams.get("sync") === "1";
   const hasPending = list.some((t) => t.status === "queued" || t.status === "running");
-  if (wantSync && isArkConfigured() && hasPending) {
+  const wantSyncArk = wantSync && isArkConfigured() && hasPending;
+  const wantSyncHappyWan = wantSync && isHappyWanConfigured() && hasPending;
+  if (wantSyncArk || wantSyncHappyWan) {
     try {
       // 用本地进行中任务的 providerTaskId 精确过滤，避免拉全量
-      const pendingIds = list
-        .filter((t) => t.providerTaskId && (t.status === "queued" || t.status === "running"))
+      const pending = list.filter(
+        (t) => t.providerTaskId && (t.status === "queued" || t.status === "running"),
+      );
+      const arkIds = pending
+        .filter((t) => !isHappyWanTask(t))
         .map((t) => t.providerTaskId!)
         .slice(0, 50);
-      const remote = await listVideoTasks({ taskIds: pendingIds, pageSize: 50 });
+      const arkRemote = arkIds.length ? await listVideoTasks({ taskIds: arkIds, pageSize: 50 }) : { ok: true, tasks: [] as any[] };
+      // HappyWan 逐个轮询（官方仅提供单任务查询接口）
+      const happyWanRemote: any[] = [];
+      for (const t of pending.filter(isHappyWanTask).slice(0, 20)) {
+        const r = await queryHappyWanTask(t.providerTaskId!);
+        if (r.ok) {
+          happyWanRemote.push({
+            providerTaskId: t.providerTaskId,
+            status: r.status,
+            videoUrl: r.videoUrl,
+            thumbnailUrl: r.thumbnailUrl,
+          });
+        }
+      }
+      const remote = { ok: true, tasks: [...(arkRemote.ok && arkRemote.tasks ? arkRemote.tasks : []), ...happyWanRemote] };
       if (remote.ok && remote.tasks) {
         // 回写远端最新状态到本地（仅非终态 → 终态的推进，不回退）
           for (const rt of remote.tasks) {
@@ -80,13 +110,22 @@ export async function POST(req: NextRequest) {
   if (!prompt) return NextResponse.json({ error: "prompt 必填" }, { status: 400 });
   if (prompt.length > 5000) return NextResponse.json({ error: "prompt 过长（上限 5000 字符）" }, { status: 400 });
 
+  // provider：ark（火山方舟 Seedance，默认）/ happywan（阿里 HappyWan 45s 直出）
+  const provider = body.provider === "happywan" ? "happywan" : "ark";
+
+  // references：方舟沿用 image_url/video_url；HappyWan 用 first_frame/last_frame/reference_*
   const references = Array.isArray(body.references)
     ? body.references
-        .filter((r: any) => r && typeof r.url === "string" && /^https?:\/\//.test(r.url) && (r.type === "image_url" || r.type === "video_url"))
-        .slice(0, 50)
+        .filter((r: any) => r && typeof r.url === "string" && /^https?:\/\//.test(r.url))
+        .filter((r: any) =>
+          provider === "happywan"
+            ? ["first_frame", "last_frame", "reference_image", "reference_video", "reference_audio"].includes(r.type)
+            : r.type === "image_url" || r.type === "video_url",
+        )
+        .slice(0, 70)
     : [];
 
-  const params = body.params ?? {};
+  const params = { ...(body.params ?? {}), provider };
   // 计算成本（条等价额度）+ 折算分（用于 costFen 记录）
   const credits = videoCostCredits(params);
   const costFen = credits * smsUnitCostFen();
@@ -98,7 +137,7 @@ export async function POST(req: NextRequest) {
       userId: session.userId,
       prompt,
       referencesJson: references.length ? JSON.stringify(references) : null,
-      paramsJson: body.params ? JSON.stringify(body.params) : null,
+      paramsJson: JSON.stringify(params),
       status: "queued",
       costFen,
     },
@@ -118,10 +157,17 @@ export async function POST(req: NextRequest) {
     throw e;
   }
 
-  // 调方舟创建任务
-  const result = await createVideoTask({ prompt, references, params: body.params });
+  // 调对应 provider 创建任务
+  const result =
+    provider === "happywan"
+      ? await createHappyWanTask({
+          prompt,
+          media: references.map((r: any) => ({ type: r.type, url: r.url })),
+          params: body.params,
+        })
+      : await createVideoTask({ prompt, references, params: body.params });
   if (!result.ok) {
-    // 方舟调用失败：全额退还 + 标记 failed
+    // provider 调用失败：全额退还 + 标记 failed
     await refundVideoCredit(session.tenantId, task.id, credits);
     await db.videoTask.update({
       where: { id: task.id },

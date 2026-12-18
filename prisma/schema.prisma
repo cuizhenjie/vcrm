@@ -507,6 +507,30 @@ model VideoTask {
   @@index([tenantId, createdAt])
 }
 
+/// AI 图片生成任务（火山方舟 Seedream，默认走 Agent Plan 套餐接口 /api/plan/v3）
+model ImageTask {
+  id         String   @id @default(cuid())
+  tenantId   String   @default("default_tenant")
+  userId     String?
+  model      String   @default("doubao-seedream-5.0-lite")
+  prompt     String
+  // 参考图 URL 列表（图生图/垫图，JSON 数组，最多 10 张）
+  imagesJson String?
+  // 参数：size(1K/2K/4K/adaptive)、watermark、seed
+  paramsJson String?
+  status     String   @default("queued") // queued | succeeded | failed | cancelled
+  imageUrl   String? // 生成成功后的图片 URL（方舟 URL 有时效，请及时下载；可接 VIDEO_S3_* 同款转存）
+  error      String?
+  tokensUsed Int?
+  costFen    Int      @default(0)
+  canvasNodeId String? // 关联画布节点（若从画布触发）
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
+}
+
 /// 创意画布（无限画布）：运营在画布上编排营销内容（文案+图片+视频+AI生成节点）
 model CreativeCanvas {
   id         String    @id @default(cuid())

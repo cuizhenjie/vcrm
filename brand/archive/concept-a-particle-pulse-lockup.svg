@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256" role="img" aria-labelledby="t">
+  <title id="t">VCRM</title>
+  <g transform="translate(0,76) scale(0.40625)">
+  <circle cx="37" cy="219" r="7"/>
+  <circle cx="79" cy="177" r="9"/>
+  <circle cx="121" cy="135" r="12"/>
+  <circle cx="163" cy="93" r="16"/>
+  <circle cx="205" cy="51" r="21"/>
+  </g>
+  <text x="300" y="128" fill="#111111" font-family="Geist, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="104" font-weight="600" letter-spacing="-2" dominant-baseline="central">VCRM</text>
+</svg>

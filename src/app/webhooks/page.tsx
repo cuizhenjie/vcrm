@@ -1,6 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Topbar, Tag } from "@/components/ui";
+import { IconTickCircle } from "@douyinfe/semi-icons";
+import { Plus } from "lucide-react";
+import { Topbar } from "@/components/shell";
+import {
+  Button,
+  ButtonOutline,
+  DataTable,
+  Form,
+  Notice,
+  PageBody,
+  RowAction,
+  Section,
+  StatCard,
+  StatusTag,
+  Tag,
+} from "@/components/ui/semi";
 
 const EVENT_TYPES = [
   { key: "message.clicked", label: "短信点击" },
@@ -80,90 +95,157 @@ export default function WebhooksPage() {
     load();
   };
 
+  const activeCount = list.filter((e) => e.status === "active").length;
+
   return (
     <>
       <Topbar title="Webhook 配置" sub="外部 CRM 集成 · 线索/成交/退订事件推送">
-        <button className="btn btn-pri" onClick={openNew}>+ 新建</button>
+        <Button icon={<Plus className="h-4 w-4" />} onClick={openNew}>
+          新建
+        </Button>
       </Topbar>
-      <div className="p-4 md:p-6 space-y-5 reveal">
-        {showForm && (
-          <div className="card p-5">
-            <div className="font-semibold mb-4">{editing ? "编辑 Webhook" : "新建 Webhook"}</div>
-            <div className="space-y-3">
-              <div>
-                <label className="text-sm text-ink2 block mb-1">名称</label>
-                <input className="input w-full" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="如：CRM 线索同步" />
-              </div>
-              <div>
-                <label className="text-sm text-ink2 block mb-1">回调 URL</label>
-                <input className="input w-full" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://your-crm.com/webhook" />
-              </div>
-              <div>
-                <label className="text-sm text-ink2 block mb-1">
-                  签名密钥 {editing && <span className="text-ink3">（留空则不修改）</span>}
-                </label>
-                <input className="input w-full" type="password" value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} placeholder="用于校验 X-VCRM-Signature 头" />
-              </div>
-              <div>
-                <label className="text-sm text-ink2 block mb-2">订阅事件</label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {EVENT_TYPES.map((ev) => (
-                    <label key={ev.key} className={`flex items-center gap-2 p-2 rounded border cursor-pointer text-sm ${form.eventTypes.includes(ev.key) ? "border-primary bg-primary/5" : "border-line"}`}>
-                      <input type="checkbox" checked={form.eventTypes.includes(ev.key)} onChange={() => toggleEvent(ev.key)} />
-                      <span>{ev.label}</span>
-                    </label>
-                  ))}
+      <PageBody>
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-3.5">
+            <StatCard label="Webhook 总数" value={list.length} hint="外部集成端点" tone="info" />
+            <StatCard label="启用中" value={activeCount} hint="事件正常推送" tone="ok" />
+            <StatCard label="已停用" value={list.length - activeCount} hint="暂停推送" tone="neutral" />
+          </div>
+
+          {showForm && (
+            <Section
+              title={editing ? "编辑 Webhook" : "新建 Webhook"}
+              description="保存后立即生效；按订阅事件推送 JSON 负载"
+              extra={<ButtonOutline size="small" onClick={() => setShowForm(false)}>收起</ButtonOutline>}
+            >
+              <Form key={editing?.id ?? "new"} initValues={form}>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Form.Input
+                    field="name"
+                    label="名称"
+                    placeholder="如：CRM 线索同步"
+                    onChange={(v) => setForm((f: any) => ({ ...f, name: String(v ?? "") }))}
+                  />
+                  <Form.Input
+                    field="url"
+                    label="回调 URL"
+                    placeholder="https://your-crm.com/webhook"
+                    onChange={(v) => setForm((f: any) => ({ ...f, url: String(v ?? "") }))}
+                  />
+                  <Form.Input
+                    field="secret"
+                    label={editing ? "签名密钥（留空则不修改）" : "签名密钥"}
+                    type="password"
+                    placeholder="用于校验 X-VCRM-Signature 头"
+                    onChange={(v) => setForm((f: any) => ({ ...f, secret: String(v ?? "") }))}
+                  />
+                </div>
+              </Form>
+
+              <div className="mt-4">
+                <div className="mb-2 text-xs font-medium text-muted-foreground">订阅事件（至少 1 个）</div>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                  {EVENT_TYPES.map((ev) => {
+                    const checked = form.eventTypes.includes(ev.key);
+                    return (
+                      <button
+                        key={ev.key}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() => toggleEvent(ev.key)}
+                        className={[
+                          "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
+                          checked ? "border-primary bg-info-soft/40" : "border-border bg-card hover:border-primary/50",
+                        ].join(" ")}
+                      >
+                        <span
+                          className={[
+                            "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
+                            checked ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                          ].join(" ")}
+                        >
+                          {checked && <IconTickCircle size="small" />}
+                        </span>
+                        <span className="min-w-0 truncate text-foreground">{ev.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              {err && <div className="text-sm text-danger">{err}</div>}
-              <div className="flex gap-2 pt-2">
-                <button className="btn btn-pri" onClick={save} disabled={busy}>{busy ? "保存中…" : "保存"}</button>
-                <button className="btn" onClick={() => setShowForm(false)}>取消</button>
-              </div>
-            </div>
-          </div>
-        )}
 
-        <div className="card overflow-hidden">
-          <div className="font-semibold p-5 pb-3">Webhook 列表（{list.length}）</div>
-          <div className="overflow-x-auto"><table className="w-full">
-            <thead>
-              <tr>
-                <th className="th">名称</th><th className="th">URL</th><th className="th">订阅事件</th><th className="th">状态</th><th className="th">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td className="td text-ink3" colSpan={5}>加载中…</td></tr>
-              ) : list.length === 0 ? (
-                <tr><td className="td text-ink3" colSpan={5}>暂无 Webhook 配置，点击右上角「新建」</td></tr>
-              ) : list.map((e) => {
-                let types: string[] = [];
-                try { types = JSON.parse(e.eventTypes); } catch { types = []; }
-                return (
-                  <tr key={e.id}>
-                    <td className="td font-medium">{e.name}</td>
-                    <td className="td text-ink3 max-w-[260px] truncate">{e.url}</td>
-                    <td className="td">
+              {err && <Notice type="danger" title="保存失败" description={err} />}
+
+              <div className="mt-4 flex gap-2">
+                <Button onClick={save} loading={busy}>{busy ? "保存中…" : "保存"}</Button>
+                <ButtonOutline onClick={() => setShowForm(false)}>取消</ButtonOutline>
+              </div>
+            </Section>
+          )}
+
+          <Section
+            title="Webhook 列表"
+            description="点击「编辑」可调整订阅事件与签名密钥"
+            extra={<Tag size="small" type="light" color="grey">{list.length} 个</Tag>}
+            noBodyPadding
+          >
+            <DataTable
+              columns={[
+                {
+                  title: "名称",
+                  dataIndex: "name",
+                  render: (v: string) => <span className="font-medium text-foreground">{v}</span>,
+                },
+                {
+                  title: "URL",
+                  dataIndex: "url",
+                  render: (v: string) => (
+                    <div className="max-w-[260px] truncate text-muted-foreground" title={v}>{v}</div>
+                  ),
+                },
+                {
+                  title: "订阅事件",
+                  dataIndex: "eventTypes",
+                  render: (v: string) => {
+                    let types: string[] = [];
+                    try { types = JSON.parse(v); } catch { types = []; }
+                    return (
                       <div className="flex flex-wrap gap-1">
-                        {types.map((t) => <span key={t} className="tag bg-blue-50 text-accent text-xs">{t}</span>)}
+                        {types.map((t) => (
+                          <Tag key={t} size="small" type="light" color="blue">{t}</Tag>
+                        ))}
                       </div>
-                    </td>
-                    <td className="td"><Tag s={e.status} /></td>
-                    <td className="td">
-                      <button className="text-xs text-accent hover:underline mr-3" onClick={() => openEdit(e)}>编辑</button>
-                      <button className="text-xs text-warn hover:underline mr-3" onClick={() => toggleStatus(e)}>
-                        {e.status === "active" ? "停用" : "启用"}
-                      </button>
-                      <button className="text-xs text-danger hover:underline" onClick={() => del(e)}>删除</button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table></div>
+                    );
+                  },
+                },
+                {
+                  title: "状态",
+                  dataIndex: "status",
+                  render: (v: string) => <StatusTag status={v} />,
+                },
+                {
+                  title: "操作",
+                  width: 180,
+                  render: (_: unknown, row: any) => (
+                    <div className="flex items-center gap-1">
+                      <RowAction onClick={() => openEdit(row)}>编辑</RowAction>
+                      <RowAction onClick={() => toggleStatus(row)}>
+                        {row.status === "active" ? "停用" : "启用"}
+                      </RowAction>
+                      <RowAction danger onClick={() => del(row)}>删除</RowAction>
+                    </div>
+                  ),
+                },
+              ]}
+              dataSource={list}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              scroll={{ y: 420 }}
+              emptyText="暂无 Webhook 配置，点击右上角「新建」创建"
+            />
+          </Section>
         </div>
-      </div>
+      </PageBody>
     </>
   );
 }

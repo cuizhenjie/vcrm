@@ -1,8 +1,10 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Topbar } from "@/components/ui";
-import TiltCard from "@/components/motion/TiltCard";
+import { Palette, Plus } from "lucide-react";
+import { Topbar } from "@/components/shell";
+import { Button, ButtonOutline, Card, Empty, PageBody, Toolbar } from "@/components/ui/semi";
 
 export default function CanvasListPage() {
   const [list, setList] = useState<any[]>([]);
@@ -14,10 +16,16 @@ export default function CanvasListPage() {
     setList(Array.isArray(r) ? r : []);
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const create = async () => {
-    const r = await fetch("/api/canvas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "新画布" }) });
+    const r = await fetch("/api/canvas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "新画布" }),
+    });
     const j = await r.json();
     if (r.ok) window.location.href = `/canvas/${j.id}`;
   };
@@ -31,34 +39,49 @@ export default function CanvasListPage() {
   return (
     <>
       <Topbar title="创意画布" sub="无限画布 · 营销内容编排工作区">
-        <button className="btn btn-pri" onClick={create}>+ 新建画布</button>
+        <Button onClick={create} icon={<Plus className="h-4 w-4" />}>
+          新建画布
+        </Button>
       </Topbar>
-      <div className="p-4 md:p-6 reveal">
+      <PageBody>
+        <Toolbar
+          title="我的画布"
+          description="在无限画布上编排文案、图片、视频，一键触发 AI 视频生成"
+          extra={<span className="text-xs text-muted-foreground">{list.length} 个画布</span>}
+        />
         {loading ? (
-          <div className="text-ink3 p-6">加载中…</div>
+          <Card>
+            <div className="px-6 py-16 text-center text-sm text-muted-foreground">加载中…</div>
+          </Card>
         ) : list.length === 0 ? (
-          <div className="card p-10 text-center text-ink3">
-            <div className="text-4xl mb-3">🎨</div>
-            <div>还没有画布，点击右上角创建</div>
-            <div className="text-xs mt-2">在无限画布上编排文案、图片、视频，触发 AI 视频生成</div>
-          </div>
+          <Card>
+            <div className="px-6 py-16 text-center">
+              <Palette className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <div className="text-sm text-muted-foreground">还没有画布，点击右上角创建</div>
+              <div className="mt-2 text-xs text-muted-foreground/70">
+                在无限画布上编排文案、图片、视频，触发 AI 视频生成
+              </div>
+            </div>
+          </Card>
         ) : (
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {list.map((c, i) => (
-              <TiltCard key={c.id} className="reveal" style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
-                <div className="card card-interactive p-5 h-full cursor-pointer group">
-                  <Link href={`/canvas/${c.id}`}>
-                    <div className="text-3xl mb-2">🎨</div>
-                    <div className="font-medium mb-1 group-hover:text-primary transition-colors">{c.name}</div>
-                    <div className="text-xs text-ink3">{new Date(c.updatedAt).toLocaleString("zh-CN")}</div>
-                  </Link>
-                  <button className="text-xs text-danger hover:underline mt-2" onClick={() => del(c.id)}>删除</button>
-                </div>
-              </TiltCard>
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {list.map((c) => (
+              <Card key={c.id} className="group">
+                <Link href={`/canvas/${c.id}`} className="block">
+                  <Palette className="mb-2 h-8 w-8 text-muted-foreground transition-colors group-hover:text-primary" />
+                  <div className="mb-1 font-medium text-foreground transition-colors group-hover:text-primary">{c.name}</div>
+                  <div className="text-xs text-muted-foreground/70">
+                    {new Date(c.updatedAt).toLocaleString("zh-CN")}
+                  </div>
+                </Link>
+                <ButtonOutline size="small" onClick={() => del(c.id)} style={{ marginTop: 8 }}>
+                  删除
+                </ButtonOutline>
+              </Card>
             ))}
           </div>
         )}
-      </div>
+      </PageBody>
     </>
   );
 }

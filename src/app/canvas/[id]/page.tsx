@@ -8,6 +8,8 @@ import ReactFlow, {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Image as ImageIcon, Keyboard, Redo2, Save, Trash2, Type, Undo2, Video } from "lucide-react";
+import { Button, ButtonOutline, ButtonDanger } from "@/components/ui/semi";
 
 // ============ 节点 data 更新工具 ============
 // 关键修复：节点内部编辑必须通过 setNodes 更新 data 引用，而非直接 mutate。
@@ -25,9 +27,11 @@ function useUpdateNodeData(setNodes: ReturnType<typeof useNodesState>[1]) {
 // ============ 文本节点 ============
 function TextNode({ data, onUpdate }: NodeProps & { onUpdate?: (patch: Record<string, unknown>) => void }) {
   return (
-    <div className="bg-white rounded-lg shadow border border-gray-200 p-3 w-56">
+    <div className="bg-card rounded-lg border border-border p-3 w-56 shadow-sm">
       <Handle type="target" position={Position.Top} />
-      <div className="text-xs text-gray-400 mb-1">📝 文案</div>
+      <div className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Type className="size-3.5" />文案
+      </div>
       <textarea
         className="w-full text-sm outline-none resize-none bg-transparent"
         rows={3}
@@ -88,20 +92,22 @@ function VideoGenNode({ data, onUpdate }: NodeProps & { onUpdate?: (patch: Recor
   };
 
   return (
-    <div className="bg-violet-50 rounded-lg shadow border border-violet-200 p-3 w-60">
+    <div className="rounded-lg border border-info/30 bg-info-soft p-3 w-60 shadow-sm">
       <Handle type="target" position={Position.Top} />
-      <div className="text-xs text-violet-500 mb-1">🎬 视频生成</div>
+      <div className="mb-1 flex items-center gap-1.5 text-xs text-info">
+        <Video className="size-3.5" />视频生成
+      </div>
       <textarea
-        className="w-full text-sm outline-none resize-none bg-white/50 rounded p-1.5"
+        className="w-full resize-none rounded bg-background/60 p-1.5 text-sm outline-none"
         rows={3}
         value={data.prompt || ""}
         onChange={(e) => update({ prompt: e.target.value })}
         placeholder="视频描述（prompt）..."
       />
       {videoUrl && <video src={videoUrl} className="w-full mt-2 rounded" controls muted />}
-      <button className="btn btn-pri w-full mt-2 text-xs" onClick={generate} disabled={busy}>
+      <Button size="small" className="mt-2 w-full" onClick={generate} disabled={busy}>
         {busy ? `${status}…` : videoUrl ? "重新生成" : "生成视频"}
-      </button>
+      </Button>
       <Handle type="source" position={Position.Bottom} />
     </div>
   );
@@ -111,14 +117,16 @@ function VideoGenNode({ data, onUpdate }: NodeProps & { onUpdate?: (patch: Recor
 function ImageNode({ data, onUpdate }: NodeProps & { onUpdate?: (patch: Record<string, unknown>) => void }) {
   const update = (patch: Record<string, unknown>) => onUpdate?.(patch);
   return (
-    <div className="bg-white rounded-lg shadow border border-gray-200 p-2 w-40">
+    <div className="bg-card rounded-lg border border-border p-2 w-40 shadow-sm">
       <Handle type="target" position={Position.Top} />
-      <div className="text-xs text-gray-400 mb-1">🖼 图片</div>
+      <div className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ImageIcon className="size-3.5" />图片
+      </div>
       {data.url ? (
         <img src={data.url} className="w-full rounded" alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
       ) : null}
       <input
-        className="w-full text-xs outline-none border-b border-gray-200 mt-1"
+        className="mt-1 w-full border-b border-border text-xs outline-none"
         placeholder="图片 URL"
         value={data.url || ""}
         onChange={(e) => update({ url: e.target.value })}
@@ -275,31 +283,71 @@ export default function CanvasEditor({ params }: { params: { id: string } }) {
     setCanUndo(true); setCanRedo(hist.future.length > 0);
   };
 
-  if (!loaded) return <div className="p-4 md:p-6 text-ink3">加载画布…</div>;
+  if (!loaded) return <div className="p-4 md:p-6 text-muted-foreground">加载画布…</div>;
 
   return (
     <div className="h-screen flex flex-col">
-      <div className="h-12 bg-white border-b border-line flex items-center gap-2 px-4 shrink-0">
-        <button onClick={() => router.push("/canvas")} className="text-sm text-ink3 hover:text-primary">← 画布列表</button>
+      <div className="h-12 shrink-0 flex items-center gap-2 border-b border-border bg-background px-4">
+        <ButtonOutline
+          size="small"
+          onClick={() => router.push("/canvas")}
+          icon={<ArrowLeft className="h-4 w-4" />}
+          className="h-8 px-2 text-sm font-normal text-muted-foreground hover:text-primary"
+        >
+          画布列表
+        </ButtonOutline>
         <input
-          className="text-sm font-medium outline-none border-b border-transparent hover:border-line focus:border-primary px-1"
+          className="px-1 text-sm font-medium outline-none border-b border-transparent hover:border-border focus:border-primary"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <div className="flex items-center gap-1 ml-2">
-          <button onClick={undo} disabled={!canUndo} className="p-1 text-sm rounded hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed" title="撤销 (Cmd+Z)">↶</button>
-          <button onClick={redo} disabled={!canRedo} className="p-1 text-sm rounded hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed" title="重做 (Cmd+Shift+Z)">↷</button>
+        <div className="ml-2 flex items-center gap-1">
+          <ButtonOutline
+            size="small"
+            onClick={undo}
+            disabled={!canUndo}
+            className="h-7 w-7 text-muted-foreground hover:bg-muted disabled:opacity-30"
+            title="撤销 (Cmd+Z)"
+            aria-label="撤销"
+            icon={<Undo2 className="h-4 w-4" />}
+          />
+          <ButtonOutline
+            size="small"
+            onClick={redo}
+            disabled={!canRedo}
+            className="h-7 w-7 text-muted-foreground hover:bg-muted disabled:opacity-30"
+            title="重做 (Cmd+Shift+Z)"
+            aria-label="重做"
+            icon={<Redo2 className="h-4 w-4" />}
+          />
         </div>
-        <span className="text-xs text-ink3 ml-auto">💾 自动保存 · ⌨️ Del删除·Cmd+C/V复制粘贴·Cmd+Z撤销</span>
+        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground/70">
+          <Save className="h-3.5 w-3.5" />
+          自动保存
+          <Keyboard className="ml-2 h-3.5 w-3.5" />
+          Del删除·Cmd+C/V复制粘贴·Cmd+Z撤销
+        </span>
       </div>
       <div className="flex-1 flex">
-        <div className="w-44 bg-white border-r border-line p-3 space-y-2 shrink-0">
-          <div className="text-xs text-ink3 mb-2">添加节点</div>
-          <button className="btn w-full text-xs" onClick={() => addNode("text")}>📝 文案</button>
-          <button className="btn w-full text-xs" onClick={() => addNode("image")}>🖼 图片</button>
-          <button className="btn w-full text-xs" onClick={() => addNode("videoGen")}>🎬 视频生成</button>
-          <div className="text-xs text-ink3 mt-4 mb-1">画布操作</div>
-          <button className="btn w-full text-xs" onClick={() => { snapshot(); setNodes([]); setEdges([]); }}>🗑 清空</button>
+        <div className="w-44 shrink-0 space-y-2 border-r border-border bg-background p-3">
+          <div className="mb-2 text-xs text-muted-foreground/70">添加节点</div>
+          <ButtonOutline size="small" className="w-full text-xs" onClick={() => addNode("text")}>
+            <Type className="h-4 w-4" />
+            文案
+          </ButtonOutline>
+          <ButtonOutline size="small" className="w-full text-xs" onClick={() => addNode("image")}>
+            <ImageIcon className="h-4 w-4" />
+            图片
+          </ButtonOutline>
+          <ButtonOutline size="small" className="w-full text-xs" onClick={() => addNode("videoGen")}>
+            <Video className="h-4 w-4" />
+            视频生成
+          </ButtonOutline>
+          <div className="mb-1 mt-4 text-xs text-muted-foreground/70">画布操作</div>
+          <ButtonOutline size="small" className="w-full text-xs" onClick={() => { snapshot(); setNodes([]); setEdges([]); }}>
+            <Trash2 className="h-4 w-4" />
+            清空
+          </ButtonOutline>
         </div>
         <div className="flex-1 relative">
           <ReactFlow
@@ -315,12 +363,12 @@ export default function CanvasEditor({ params }: { params: { id: string } }) {
             snapToGrid
             snapGrid={[16, 16]}
             deleteKeyCode={null}
-            className="bg-gray-50"
-            defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: "#cbd5e1" } }}
+            className="bg-muted"
+            defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed }, style: { stroke: "var(--od-border)" } }}
           >
             <Background gap={16} />
             <Controls />
-            <MiniMap nodeColor={(n) => (n.type === "videoGen" ? "#c4b5fd" : n.type === "image" ? "#bfdbfe" : "#ddd")} />
+            <MiniMap nodeColor={(n) => (n.type === "videoGen" ? "var(--info-soft)" : n.type === "image" ? "var(--success-soft)" : "var(--od-border)")} />
           </ReactFlow>
         </div>
       </div>

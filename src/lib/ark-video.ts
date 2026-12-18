@@ -18,6 +18,8 @@
 const ARK_BASE = () => (process.env.ARK_BASE_URL || "https://ark.cn-beijing.volces.com").replace(/\/+$/, "");
 const ARK_KEY = () => process.env.ARK_API_KEY?.trim();
 const ARK_MODEL = () => process.env.ARK_VIDEO_MODEL || "doubao-seedance-2-0-260128";
+/** API 前缀：默认按量 /api/v3；走 Agent Plan 套餐时设 ARK_VIDEO_API_PREFIX=/api/plan/v3 */
+const ARK_API_PREFIX = () => (process.env.ARK_VIDEO_API_PREFIX || "/api/v3").replace(/\/+$/, "");
 
 /**
  * 统一出站请求入口：先经 SSRF 防护校验目标为公网 http(s) 地址。
@@ -84,7 +86,7 @@ export async function createVideoTask(input: CreateVideoInput): Promise<VideoTas
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
-    const res = await arkFetch("/api/v3/contents/generations/tasks", {
+    const res = await arkFetch(`${ARK_API_PREFIX()}/contents/generations/tasks`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -111,7 +113,7 @@ export async function queryVideoTask(providerTaskId: string): Promise<VideoTaskR
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await arkFetch(`/api/v3/contents/generations/tasks/${encodeURIComponent(providerTaskId)}`, {
+    const res = await arkFetch(`${ARK_API_PREFIX()}/contents/generations/tasks/${encodeURIComponent(providerTaskId)}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${ARK_KEY()}` },
       signal: controller.signal,
@@ -146,7 +148,7 @@ export async function cancelVideoTask(providerTaskId: string): Promise<VideoTask
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await arkFetch(`/api/v3/contents/generations/tasks/${encodeURIComponent(providerTaskId)}`, {
+    const res = await arkFetch(`${ARK_API_PREFIX()}/contents/generations/tasks/${encodeURIComponent(providerTaskId)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${ARK_KEY()}` },
       signal: controller.signal,
@@ -186,7 +188,7 @@ export async function listVideoTasks(opts?: {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await arkFetch(`/api/v3/contents/generations/tasks?${params.toString()}`, {
+    const res = await arkFetch(`${ARK_API_PREFIX()}/contents/generations/tasks?${params.toString()}`, {
       method: "GET",
       headers: { Authorization: `Bearer ${ARK_KEY()}` },
       signal: controller.signal,
