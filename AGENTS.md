@@ -5,10 +5,12 @@ VCRM 短信触达（vcrm-touch）—— 5G 互动营销触达平台 Phase 1 MVP�
 ## 技术栈
 
 - Next.js 14（App Router，前端 + API 一体，单进程）+ TypeScript + Tailwind CSS
+- 后台 UI：Semi Design 2（`@douyinfe/semi-ui`，`src/app/semi.css` 主题桥接 Primer 蓝、`src/components/ui/semi.tsx` 共享封装）；营销页保留原视觉
 - Prisma + SQLite（schema provider 为字面量 `sqlite`，生产切 PostgreSQL 需改 `prisma/schema.prisma` 第 8 行并重新生成迁移）
 - 短信通道适配层：mock / lianlu（联麓）/ volcengine（火山引擎）
 - 支付：mock / wechat（微信支付 V3）/ alipay
 - 包管理器：npm（`package-lock.json`；注意与平台 Node 项目默认 pnpm 的约定不同，如需迁移需另行确认）
+- 视频：HappyWan 双通道（`src/lib/happywan.ts`，百炼 Model Studio 直连优先 / Wan API 网关其次）+ LibTV CLI 场景分镜工作流（`src/lib/libtv-cli.ts`，CLI 装在 `~/.libtv/libtv`）；AI 图片生成 `ark-image`
 - UI 动效：零依赖 WebGL shader（`src/components/shaders/`）+ 3D 倾斜卡 + 数字滚动
 
 ## 目录结构
@@ -16,10 +18,10 @@ VCRM 短信触达（vcrm-touch）—— 5G 互动营销触达平台 Phase 1 MVP�
 ```
 src/
   app/                      页面 + API 路由
-    api/                     customers / templates / campaigns / leads / analytics / auth(config/login/register) / cron/tick / webhooks(delivery/mo) / payment / health
+    api/                     customers / templates / campaigns / leads / analytics / auth / cron / webhooks / payment / health / video / image / libtv 等
     s/[code]                短链跳转 + 点击追踪
-  lib/                      sms/ 通道适配；auth.ts edge-auth.ts db.ts tasks.ts leads.ts funnel.ts roi.ts 等
-  components/               shaders/ motion/ ui/
+  lib/                      sms/ 通道适配；auth.ts edge-auth.ts db.ts tasks.ts happywan.ts libtv-cli.ts video-scenes.ts 等
+  components/               shaders/ motion/ ui/（含 semi.tsx 共享封装）
 prisma/schema.prisma        数据模型；migrations/0_init（SQLite 方言）
 .cozeproj/scripts/          deploy_build.sh / deploy_run.sh（部署入口）
 ```
@@ -37,6 +39,7 @@ prisma/schema.prisma        数据模型；migrations/0_init（SQLite 方言）
 - `.coze` 位于工作区根：`project_type = "web"`，preview_enable = "enabled"，已生成 `.preview`（expose_port=5000）与 `[dev]`（`scripts/build.sh` / `scripts/run.sh`，`next dev --hostname 0.0.0.0 --port 5000`，已拉起验证存活）
 - 部署：`.coze [deploy]` → `.cozeproj/scripts/deploy_build.sh`（npm ci + build）、`deploy_run.sh`（`next start --port ${DEPLOY_RUN_PORT:-5000}`），端口固定 5000
 - Coze 资源组件：对象存储组件已接入视频转存（`src/lib/video-storage.ts` 优先使用平台注入的 `COZE_BUCKET_*`，无需外部 S3 凭证；SDK 依赖 `coze-coding-dev-sdk`）。Supabase 数据库组件尚未开通（无 `COZE_SUPABASE_URL` 注入），接入 PostgreSQL 需先平台开通再改 `prisma/schema.prisma` provider
+- LibTV 场景工作流（/video 页面）依赖 `~/.libtv/libtv` CLI 安装 + 登录：预览环境安装后 `/api/libtv` 返回 installed=true；部署环境需在 deploy 脚本里补装，否则 POST /api/libtv 返回 503（GET 状态接口正常）。LibTV 路由受登录保护（middleware 拦截），匿名 curl 返回 401 属预期
 
 ## 用户偏好与长期约束
 
@@ -48,5 +51,6 @@ prisma/schema.prisma        数据模型；migrations/0_init（SQLite 方言）
 
 - 生产启动失败：多为 instrumentation 强校验——AUTH_SECRET 不足 32 字符、CRON_SECRET 未配、APP_PASSWORD 仍为 admin、lianlu/volcengine 未配 webhook secret
 - 生产构建崩溃 `ev.v.add is not a function`（/api/video/[id] page data 收集失败）：coze-coding-dev-sdk 必须保持 `next.config.mjs` 中 `experimental.serverComponentsExternalPackages` 外部化，否则被 webpack 内联打包即崩；改 SDK 依赖后必须跑 `next build` 验证（dev server 通过不代表生产构建通过）
+- dev 预览出现 `/landing 500` + `Cannot find module './vendor-chunks/@douyinfe.js'`：多为 dev server 复用了生产构建残留的 `.next`（Semi Design vendor chunk 冲突）；清掉 `.next` 重启 dev 即可
 - 部署 404 排查链：先本地 `rm -rf .next && NODE_ENV=production npx next build` 复现构建 → 再 `next start` 验证根路由；构建产物须含 `.next/BUILD_ID`
 - SQLite 在无持久化存储的部署环境会丢数据，生产建议 PostgreSQL
